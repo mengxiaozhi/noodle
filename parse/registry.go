@@ -44,6 +44,7 @@ func NewRegistry() *Registry {
 		adapters: map[string]LogAdapter{
 			"claude": ClaudeAdapter{},
 			"codex":  CodexAdapter{},
+			"gemini": &GeminiAdapter{},
 		},
 	}
 }
@@ -82,7 +83,8 @@ func (r *Registry) ParseLine(line []byte) (string, []CanonicalEvent, error) {
 // DetectProvider picks the best adapter from a line's top-level "type".
 func DetectProvider(line []byte) (string, error) {
 	var probe struct {
-		Type string `json:"type"`
+		Type   string          `json:"type"`
+		Status json.RawMessage `json:"status"`
 	}
 	if err := json.Unmarshal(line, &probe); err != nil {
 		return "", fmt.Errorf("parse NDJSON line: %w", err)
@@ -93,6 +95,14 @@ func DetectProvider(line []byte) (string, error) {
 		return "", fmt.Errorf("provider unresolved for line type: missing type")
 	}
 
+	switch lineType {
+	case "init", "message", "tool_use", "tool_result", "error":
+		return "gemini", nil
+	case "result":
+		if len(probe.Status) > 0 {
+			return "gemini", nil
+		}
+	}
 	if _, ok := codexLineTypes[lineType]; ok {
 		return "codex", nil
 	}

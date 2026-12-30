@@ -48,6 +48,7 @@ func (a *App) ProviderConfigs() dispatcher.ProviderConfigs {
 		return dispatcher.ProviderConfigs{}
 	}
 	return dispatcher.ProviderConfigs{
+		Gemini: dispatcher.ProviderConfig{Path: a.Config.Agents.Gemini.Path, Args: a.Config.Agents.Gemini.Args},
 		Claude: dispatcher.ProviderConfig{
 			Path: a.Config.Agents.Claude.Path,
 			Args: a.Config.Agents.Claude.Args,

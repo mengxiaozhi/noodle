@@ -100,7 +100,7 @@ export interface ConfigDefaults {
   model: string;
   mode: string;
   task_types: string[];
-  cli_available: Record<"codex" | "claude", boolean>;
+  cli_available: Record<"codex" | "claude" | "gemini", boolean>;
   runtime: string;
 }
 

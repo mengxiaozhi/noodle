@@ -57,6 +57,15 @@ func codexBaseArgs(req DispatchRequest) []string {
 	return args
 }
 
+// Gemini appends the fixed headless instruction to the task supplied on stdin.
+func geminiBaseArgs(req DispatchRequest) []string {
+	args := []string{"--output-format", "stream-json", "--prompt", "Follow the instructions provided on stdin."}
+	if model := strings.TrimSpace(req.Model); model != "" {
+		args = append(args, "--model", model)
+	}
+	return args
+}
+
 func generateSessionID(name string) (string, error) {
 	randBytes := make([]byte, 3)
 	if _, err := rand.Read(randBytes); err != nil {
@@ -119,6 +128,9 @@ func buildDispatchEnv(req DispatchRequest) []string {
 func composePrompts(provider, requestPrompt, preamble, skillSystemPrompt string) (systemPrompt, finalPrompt string) {
 	finalPrompt = requestPrompt
 	fullSystemPrompt := stringx.JoinNonEmpty("\n\n", preamble, skillSystemPrompt)
+	if strings.EqualFold(provider, "gemini") {
+		return "", stringx.JoinNonEmpty("\n\n", fullSystemPrompt, requestPrompt)
+	}
 	if strings.EqualFold(provider, "claude") {
 		systemPrompt = fullSystemPrompt
 		return systemPrompt, finalPrompt
@@ -129,4 +141,3 @@ func composePrompts(provider, requestPrompt, preamble, skillSystemPrompt string)
 	}
 	return systemPrompt, finalPrompt
 }
-

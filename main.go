@@ -323,6 +323,8 @@ func repairModelForProvider(provider string, loaded config.Config) string {
 		return loaded.Routing.Defaults.Model
 	}
 	switch strings.ToLower(strings.TrimSpace(provider)) {
+	case "gemini":
+		return "auto"
 	case "codex":
 		return "gpt-5.4"
 	default:

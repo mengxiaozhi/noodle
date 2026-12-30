@@ -5,12 +5,12 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	sprites "github.com/superfly/sprites-go"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
-	sprites "github.com/superfly/sprites-go"
 
 	"github.com/poteto/noodle/event"
 	"github.com/poteto/noodle/internal/shellx"
@@ -220,7 +220,9 @@ func (d *SpritesDispatcher) buildSpriteCommand(
 	ctx context.Context, sprite spriteHandle, req DispatchRequest, systemPrompt string,
 ) (*sprites.Cmd, io.ReadCloser, error) {
 	var agentArgs []string
-	if strings.EqualFold(strings.TrimSpace(req.Provider), "codex") {
+	if strings.EqualFold(strings.TrimSpace(req.Provider), "gemini") {
+		agentArgs = append([]string{"gemini"}, geminiBaseArgs(req)...)
+	} else if strings.EqualFold(strings.TrimSpace(req.Provider), "codex") {
 		agentArgs = buildSpriteCodexArgs(req)
 	} else {
 		agentArgs = buildSpriteClaudeArgs(req, systemPrompt)

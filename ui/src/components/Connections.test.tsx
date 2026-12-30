@@ -8,7 +8,7 @@ const config = {
   provider: "codex",
   model: "custom",
   runtime: "process",
-  cli_available: { codex: true, claude: false },
+  cli_available: { codex: true, claude: false, gemini: true },
   task_types: ["schedule", "execute", "quality"],
 };
 vi.mock("~/client", () => ({
@@ -57,4 +57,16 @@ it("keeps the draft on a failed acknowledgment", () => {
   fireEvent.click(screen.getByRole("button", { name: "Submit order" }));
   expect(input).toHaveValue("test");
   expect(screen.getByRole("alert")).toBeVisible();
+});
+it("submits a Gemini order with the chosen model", () => {
+  render(<Connections />);
+  fireEvent.click(screen.getByLabelText(/Gemini CLI/));
+  expect(screen.getByLabelText("Model")).toHaveValue("auto");
+  fireEvent.change(screen.getByLabelText("Model"), { target: { value: "gemini-example" } });
+  fireEvent.change(screen.getByLabelText("Describe the work"), { target: { value: "review" } });
+  fireEvent.click(screen.getByRole("button", { name: "Submit order" }));
+  expect(send).toHaveBeenCalledWith(
+    expect.objectContaining({ provider: "gemini", model: "gemini-example", prompt: "review" }),
+    expect.anything(),
+  );
 });

@@ -35,6 +35,7 @@ func defaultDependencies(projectDir, runtimeDir, noodleBin string, cfg config.Co
 		RuntimeKind:   "process",
 		Sink:          sink,
 		ProviderConfigs: dispatcher.ProviderConfigs{
+			Gemini: dispatcher.ProviderConfig{Path: cfg.Agents.Gemini.Path, Args: cfg.Agents.Gemini.Args},
 			Claude: dispatcher.ProviderConfig{
 				Path: cfg.Agents.Claude.Path,
 				Args: cfg.Agents.Claude.Args,

@@ -6,11 +6,12 @@ import type { ConfigDefaults } from "~/client";
 import { useT } from "~/i18n";
 
 const providers = {
+  gemini: { name: "Gemini CLI", login: "npx @google/gemini-cli", model: "auto" },
   codex: { name: "Codex", login: "codex login", model: "gpt-5.4" },
   claude: { name: "Claude Code", login: "claude auth login", model: "claude-opus-4-6" },
 };
 type Provider = keyof typeof providers;
-const ids: Provider[] = ["codex", "claude"];
+const ids: Provider[] = ["codex", "claude", "gemini"];
 
 function LoginCommand({ command }: { command: string }) {
   const t = useT();
@@ -67,9 +68,10 @@ function OrderForm({ config, checking }: { config: ConfigDefaults; checking: boo
   const { data: snapshot } = useSuspenseSnapshot();
   const { mutate, isPending } = useSendControl();
   const [provider, setProvider] = useState<Provider>(
-    config.provider === "codex" ? "codex" : "claude",
+    ids.find((id) => id === config.provider) ?? "codex",
   );
   const [models, setModels] = useState({
+    gemini: providers.gemini.model,
     codex: providers.codex.model,
     claude: providers.claude.model,
     [config.provider]: config.model,
@@ -148,7 +150,17 @@ function OrderForm({ config, checking }: { config: ConfigDefaults; checking: boo
                   : "Install the CLI first, then restart mzx noodle if your PATH changed.",
               )}
             </p>
-            <LoginCommand key={provider} command={providers[provider].login} />
+            <LoginCommand
+              key={provider}
+              command={
+                provider === "gemini" && !available
+                  ? "npm install -g @google/gemini-cli"
+                  : providers[provider].login
+              }
+            />
+            {provider === "gemini" && available && (
+              <p>{t("Sign in with Google in the CLI. Use auto or enter a Gemini model ID.")}</p>
+            )}
           </>
         ) : (
           <p>{t("Remote execution uses the runtime’s own CLI.")}</p>

@@ -17,3 +17,18 @@ func TestProcessCodexExplicitSandbox(t *testing.T) {
 		}
 	}
 }
+
+func TestGeminiProcess(t *testing.T) {
+	d := NewProcessDispatcher(ProcessDispatcherConfig{ProviderConfigs: ProviderConfigs{Gemini: ProviderConfig{Args: []string{"--sandbox"}}}})
+	cmd, err := d.buildCmd(DispatchRequest{Provider: "gemini", Model: "auto"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(cmd.Args, []string{"gemini", "--output-format", "stream-json", "--prompt", "Follow the instructions provided on stdin.", "--model", "auto", "--sandbox"}) {
+		t.Fatal(cmd.Args)
+	}
+	sys, prompt := composePrompts("gemini", "task", "preamble", "skill")
+	if sys != "" || prompt != "preamble\n\nskill\n\ntask" {
+		t.Fatal(sys, prompt)
+	}
+}

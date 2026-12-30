@@ -282,8 +282,8 @@ func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
 	}
 
 	available := make(map[string]bool)
-	for _, provider := range []string{"codex", "claude"} {
-		binary := dispatcher.ResolveAgentBinary(provider, s.config.Agents.Codex.Path, s.config.Agents.Claude.Path)
+	for _, provider := range []string{"codex", "claude", "gemini"} {
+		binary := dispatcher.ResolveAgentBinary(provider, s.config.Agents.Codex.Path, s.config.Agents.Claude.Path, s.config.Agents.Gemini.Path)
 		_, err := exec.LookPath(binary)
 		available[provider] = err == nil
 	}

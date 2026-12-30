@@ -77,6 +77,8 @@ func buildBootstrapPrompt(provider string) string {
 	provider = stringx.Normalize(provider)
 	var historyDirs string
 	switch provider {
+	case "gemini":
+		historyDirs = "`.gemini/` if it exists"
 	case "codex":
 		historyDirs = "`.codex/` (and `.claude/` if it exists)"
 	case "claude":

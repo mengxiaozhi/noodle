@@ -204,7 +204,7 @@ func (d *ProcessDispatcher) startSessionProcess(
 func (d *ProcessDispatcher) configureStdin(
 	ctx context.Context, process *ProcessHandle, provider, composedPrompt string,
 ) (*claudeController, error) {
-	if stringx.Normalize(provider) == "codex" {
+	if stringx.Normalize(provider) == "codex" || stringx.Normalize(provider) == "gemini" {
 		go func() {
 			_, _ = io.WriteString(process.Stdin(), composedPrompt)
 			_ = process.Stdin().Close()
@@ -231,6 +231,8 @@ func (d *ProcessDispatcher) buildCmd(req DispatchRequest, systemPrompt string) (
 	extraArgs := d.resolveExtraArgs(provider)
 
 	switch provider {
+	case "gemini":
+		return exec.Command(binary, append(geminiBaseArgs(req), extraArgs...)...), nil
 	case "codex":
 		args := codexBaseArgs(req)
 		// An explicit local sandbox policy takes precedence over the default.
@@ -266,12 +268,20 @@ func (d *ProcessDispatcher) buildCustomRuntimeCmd(req DispatchRequest, runtimeCm
 }
 
 func (d *ProcessDispatcher) resolveAgentBinary(provider string) string {
-	return ResolveAgentBinary(provider, d.providerConfigs.Codex.Path, d.providerConfigs.Claude.Path)
+	return ResolveAgentBinary(provider, d.providerConfigs.Codex.Path, d.providerConfigs.Claude.Path, d.providerConfigs.Gemini.Path)
 }
 
 // ResolveAgentBinary shares process dispatch's lookup order with the UI.
-func ResolveAgentBinary(provider, codexDir, claudeDir string) string {
+func ResolveAgentBinary(provider, codexDir, claudeDir, geminiDir string) string {
 	switch stringx.Normalize(provider) {
+	case "gemini":
+		if path := strings.TrimSpace(geminiDir); path != "" {
+			candidate := filepath.Join(filex.ExpandHome(path), "gemini")
+			if resolved, err := exec.LookPath(candidate); err == nil {
+				return resolved
+			}
+		}
+		return "gemini"
 	case "codex":
 		if path := strings.TrimSpace(codexDir); path != "" {
 			candidate := filepath.Join(filex.ExpandHome(path), "codex")
@@ -295,6 +305,8 @@ func (d *ProcessDispatcher) resolveExtraArgs(provider string) []string {
 	switch stringx.Normalize(provider) {
 	case "codex":
 		return d.providerConfigs.Codex.Args
+	case "gemini":
+		return d.providerConfigs.Gemini.Args
 	default:
 		return d.providerConfigs.Claude.Args
 	}

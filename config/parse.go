@@ -233,7 +233,7 @@ func normalizeParsedValues(config *Config, metadata toml.MetaData, diagnostics *
 			)
 		}
 		config.Routing.Defaults.Provider = defaultRoutingProvider
-	case "claude", "codex":
+	case "claude", "codex", "gemini":
 		config.Routing.Defaults.Provider = provider
 	default:
 		appendNormalizedValueDiagnostic(diagnostics, "routing.defaults.provider",
@@ -242,6 +242,9 @@ func normalizeParsedValues(config *Config, metadata toml.MetaData, diagnostics *
 		config.Routing.Defaults.Provider = defaultRoutingProvider
 	}
 
+	if provider == "gemini" && (!metadata.IsDefined("routing", "defaults", "model") || strings.TrimSpace(config.Routing.Defaults.Model) == "") {
+		config.Routing.Defaults.Model = "auto"
+	}
 	if strings.TrimSpace(config.Routing.Defaults.Model) == "" {
 		if metadata.IsDefined("routing", "defaults", "model") {
 			appendNormalizedValueDiagnostic(diagnostics, "routing.defaults.model",

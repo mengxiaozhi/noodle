@@ -51,6 +51,7 @@ type ProviderConfig struct {
 }
 
 type AgentsConfig struct {
+	Gemini ProviderConfig `toml:"gemini"`
 	Claude ProviderConfig `toml:"claude"`
 	Codex  ProviderConfig `toml:"codex"`
 }

@@ -17,6 +17,7 @@ type ProviderConfig struct {
 
 // ProviderConfigs holds per-provider configuration.
 type ProviderConfigs struct {
+	Gemini ProviderConfig
 	Claude ProviderConfig
 	Codex  ProviderConfig
 }
