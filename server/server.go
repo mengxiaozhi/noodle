@@ -26,6 +26,7 @@ var placeholderHTML []byte
 
 // Options configures the HTTP server.
 type Options struct {
+	ProjectDir        string
 	RuntimeDir        string
 	Addr              string // host:port, defaults to "127.0.0.1:0"
 	Now               func() time.Time
@@ -99,7 +100,7 @@ func New(opts Options) *Server {
 
 	s.httpServer = &http.Server{
 		Addr:    addr,
-		Handler: corsMiddleware(mux),
+		Handler: projectHandler(opts.ProjectDir, corsMiddleware(mux)),
 	}
 	return s
 }

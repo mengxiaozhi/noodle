@@ -5,6 +5,7 @@ import { useActiveChannel, useSuspenseSnapshot, useWSStatus, formatCost } from "
 import type { ChannelId, StageStatus } from "~/client";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  GitBranch,
   Cable,
   LayoutGrid,
   User,
@@ -178,6 +179,12 @@ export function Sidebar() {
           label={`${t("Reviews")}${snapshot.pending_review_count ? ` (${snapshot.pending_review_count})` : ""}`}
           active={pathname === "/reviews"}
           icon={<BadgeCheck className="nav-icon" size={16} strokeWidth={1.5} />}
+        />
+        <NavLink
+          to="/git"
+          label={t("Source control")}
+          active={pathname === "/git"}
+          icon={<GitBranch className="nav-icon" size={16} />}
         />
         <NavLink
           to="/connect"

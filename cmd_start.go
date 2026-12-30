@@ -121,7 +121,7 @@ func runStart(ctx context.Context, app *App, opts startOptions) error {
 
 	if startServer {
 		go func() {
-			if err := runWebServer(ctx, runtimeDir, app.Config, runtimeLoop, warnings, broker, apiLogger.With("component", "server")); err != nil {
+			if err := runWebServer(ctx, cwd, runtimeDir, app.Config, runtimeLoop, warnings, broker, apiLogger.With("component", "server")); err != nil {
 				apiLogger.Error("web server exited", "error", err)
 			}
 		}()
@@ -142,7 +142,7 @@ func shouldStartServer(cfg config.ServerConfig) bool {
 
 func runWebServer(
 	ctx context.Context,
-	runtimeDir string,
+	projectDir, runtimeDir string,
 	cfg config.Config,
 	provider server.LoopStateProvider,
 	warnings []string,
@@ -158,6 +158,7 @@ func runWebServer(
 		return err
 	}
 	srv := server.New(server.Options{
+		ProjectDir:        projectDir,
 		RuntimeDir:        runtimeDir,
 		Addr:              addr,
 		UI:                uiClientFS(),
