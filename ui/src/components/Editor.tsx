@@ -238,7 +238,7 @@ function BufferView({ initial, openAgain }: { initial: DocumentData; openAgain: 
       )}
       <div className="studio-buffer" ref={host} />
       <footer className="studio-status">
-        <span role="status" data-dirty={dirty}>
+        <span key={status} role="status" data-dirty={dirty}>
           {status}
         </span>
         <span>{language?.name ?? t("Plain text")}</span>
@@ -272,7 +272,11 @@ function OpenDocument({ path }: { path: string }) {
     );
   }
   if (!doc.data) {
-    return <p className="studio-empty">{t("Loading…")}</p>;
+    return (
+      <p role="status" className="studio-empty loading-text">
+        {t("Loading…")}
+      </p>
+    );
   }
   return <BufferView key={revision} initial={doc.data} openAgain={() => bump((n) => n + 1)} />;
 }
@@ -321,7 +325,11 @@ export function Editor({ path }: { path?: string }) {
             />
           </label>
           {files.error && <p role="alert">{t(projectError(files.error))}</p>}
-          {files.isPending && <p>{t("Loading…")}</p>}
+          {files.isPending && (
+            <p role="status" className="loading-text">
+              {t("Loading…")}
+            </p>
+          )}
           {results.length === 0 && files.data && (
             <p className="studio-empty">{t("No matching files")}</p>
           )}

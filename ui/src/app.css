@@ -4,18 +4,21 @@
 @import "./connections.css";
 @import "./workspace.css";
 @import "./dashboard.css";
+@import "./session-board.css";
+@import "./recent-activity.css";
+@import "./motion.css";
 
 @theme {
-  --color-bg-depth: #131417;
-  --color-bg-feed: #0e0f12;
-  --color-bg-surface: #1a1c20;
-  --color-bg-surface-hover: #161616;
-  --color-bg-surface-active: #1a1a1a;
-  --color-border-subtle: #292b30;
-  --color-border-active: #43464e;
-  --color-text-primary: #e5e5e5;
-  --color-text-secondary: #b8bbc4;
-  --color-text-tertiary: #989da9;
+  --color-bg-depth: #141619;
+  --color-bg-feed: #101215;
+  --color-bg-surface: #1c2023;
+  --color-bg-surface-hover: #24292d;
+  --color-bg-surface-active: #2b3034;
+  --color-border-subtle: #30353a;
+  --color-border-active: #4a5157;
+  --color-text-primary: #f0efeb;
+  --color-text-secondary: #b9bec1;
+  --color-text-tertiary: #92999e;
   --color-accent: #55e29b;
   --color-accent-dim: rgba(85, 226, 155, 0.12);
   --color-accent-subtle: rgba(85, 226, 155, 0.06);
@@ -136,10 +139,14 @@
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
+    *::after,
+    *::backdrop {
+      animation-delay: 0s !important;
+      animation-duration: 0s !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
     }
   }
 }

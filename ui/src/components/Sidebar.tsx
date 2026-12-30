@@ -1,4 +1,5 @@
 import { orderVisibility, isScheduleOnlyOrder } from "./order-visibility";
+import { SelectionMarker } from "./SelectionMarker";
 import { useT, LanguagePicker } from "~/i18n";
 import { useState } from "react";
 import { useActiveChannel, useSuspenseSnapshot, useWSStatus, formatCost } from "~/client";
@@ -157,6 +158,7 @@ export function Sidebar() {
       </div>
 
       <nav className="sidebar-nav" aria-label={t("Main navigation")}>
+        <SelectionMarker selection={pathname} />
         <NavLink
           to="/dashboard"
           label={t("Dashboard")}

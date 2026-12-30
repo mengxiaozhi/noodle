@@ -256,3 +256,113 @@ describe("Dashboard", () => {
     expect(screen.getByText("local")).toBeInTheDocument();
   });
 });
+
+describe("Session board", () => {
+  it("keeps review counts distinct and opens the correct review from the card", async () => {
+    const user = userEvent.setup();
+    setSnapshot({
+      active: [
+        buildSession({ id: "build" }),
+        buildSession({ id: "qa", title: "Review navigation" }),
+      ],
+      pending_reviews: [
+        {
+          order_id: "order-2",
+          stage_index: 0,
+          session_id: "qa",
+          worktree_name: "qa",
+          worktree_path: "/tmp/qa",
+        },
+      ],
+      recent: [buildSession({ id: "failed", status: "failed" })],
+    });
+    render(<Dashboard />);
+    const stats = within(screen.getByTestId("stats-bar"));
+    expect(stats.getByRole("button", { name: /ACTIVE/ })).toHaveTextContent("1");
+    expect(stats.getByRole("button", { name: /REVIEW/ })).toHaveTextContent("1");
+    await user.click(screen.getByRole("button", { name: "Board" }));
+    const attention = within(screen.getByRole("region", { name: "Needs attention" }));
+    expect(attention.getAllByRole("article")).toHaveLength(2);
+    const card = attention.getByRole("button", { name: /Review navigation/ });
+    expect(screen.queryByRole("link", { name: "Review changes" })).toBeNull();
+    await user.click(card);
+    const link = attention.getByRole("link", { name: "Review changes" });
+    expect(link).toHaveAttribute("href", "/reviews?order=order-2");
+    link.focus();
+    await user.keyboard("{Escape}");
+    expect(card).toHaveFocus();
+    expect(card).toHaveAttribute("aria-expanded", "false");
+    await user.click(stats.getByRole("button", { name: /REVIEW/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "List" }));
+    expect(screen.getByRole("link", { name: "Review navigation" })).toHaveAttribute(
+      "href",
+      "/reviews?order=order-2",
+    );
+  });
+
+  it("retains the open session as the snapshot changes lanes and never invents a stage", async () => {
+    const user = userEvent.setup();
+    const session = buildSession({ id: "test-0", title: "Fix status" });
+    setSnapshot({
+      active: [session],
+      orders: [
+        {
+          id: "test",
+          status: "active",
+          stages: [
+            {
+              provider: "codex",
+              model: "test",
+              task_key: "execute",
+              session_id: "test-0",
+              status: "active",
+            },
+          ],
+        },
+      ],
+    });
+    const view = render(<Dashboard />);
+    await user.click(screen.getByRole("button", { name: "Board" }));
+    await user.click(screen.getByRole("button", { name: /Fix status/ }));
+    expect(screen.getByRole("list", { name: "Pipeline" })).toHaveTextContent("execute");
+    setSnapshot({
+      recent: [buildSession({ id: "test-0", status: "completed", title: "Fix status" })],
+    });
+    view.rerender(<Dashboard />);
+    const done = within(screen.getByRole("region", { name: "Finished" }));
+    expect(done.getByRole("link", { name: "Open session" })).toHaveAttribute(
+      "href",
+      "/actor/test-0",
+    );
+    expect(screen.queryByRole("list", { name: "Pipeline" })).toBeNull();
+  });
+
+  it("keeps loop events out of totals and excludes private steer commands", async () => {
+    const user = userEvent.setup();
+    const base = {
+      agent_name: "loop",
+      session_id: "loop",
+      at: "2026-01-08T00:01:00Z",
+      label: "",
+      task_type: "",
+      body: "",
+    };
+    setSnapshot({
+      feed_events: [
+        { ...base, category: "steer", body: "private prompt" },
+        { ...base, category: "order_completed", body: "completed-order" },
+        { ...base, category: "schedule_completed", task_type: "schedule" },
+      ],
+    });
+    render(<Dashboard />);
+    expect(screen.getByRole("button", { name: /TOTAL/ })).toHaveTextContent("0");
+    const log = within(screen.getByRole("region", { name: "Recent activity" }));
+    expect(log.queryByText("private prompt")).toBeNull();
+    expect(log.getByText("completed-order")).toBeInTheDocument();
+    await user.click(log.getByRole("button", { name: "Scheduler" }));
+    expect(log.queryByText("completed-order")).toBeNull();
+    expect(log.getByText("Schedule completed")).toBeInTheDocument();
+    expect(log.queryByRole("link")).toBeNull();
+  });
+});

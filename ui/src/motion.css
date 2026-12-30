@@ -1,0 +1,241 @@
+:root {
+  --ease-settle: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --motion-surface: 280ms var(--ease-settle);
+}
+
+/* The indicator follows the selected control even if translation or badge
+   counts change its geometry. It never intercepts clicks or owns focus. */
+.sidebar-nav,
+.provider-options,
+.studio-tabs,
+.view-switch {
+  position: relative;
+  isolation: isolate;
+}
+.selection-marker {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-active);
+  background: var(--color-bg-surface-active);
+  box-shadow: 0 1px 4px #0002;
+  transition:
+    transform var(--motion-surface),
+    width 200ms var(--ease-settle),
+    height 200ms var(--ease-settle);
+}
+.provider-options .selection-marker {
+  z-index: 1;
+  background: transparent;
+  border-radius: 12px;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-subtle);
+}
+.sidebar-nav .selection-marker {
+  background: color-mix(in srgb, var(--color-bg-surface) 80%, var(--color-accent) 8%);
+  border-color: var(--color-accent-dim);
+}
+.sidebar-nav .nav-item.active {
+  background: transparent;
+  border-color: transparent;
+}
+.rolling-value {
+  display: inline-block;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  vertical-align: bottom;
+}
+.rolling-value [data-symbol]::before {
+  content: attr(data-symbol);
+  white-space: pre;
+}
+.digit-clip {
+  display: inline-block;
+  vertical-align: bottom;
+  overflow: hidden;
+}
+.digit-reel {
+  display: block;
+  position: relative;
+}
+.digit-reel::after {
+  content: attr(data-value);
+}
+.digit-reel::before {
+  content: attr(data-previous);
+  position: absolute;
+  bottom: 100%;
+}
+
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes drawer-enter {
+  from {
+    opacity: 0.3;
+    transform: translateX(var(--drawer-offset, -24px));
+  }
+}
+@keyframes spin-once {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+    filter: blur(3px);
+  }
+}
+@keyframes twinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) rotate(-20deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.mobile-panel[data-view="details"] {
+  margin-left: auto;
+  --drawer-offset: 24px;
+}
+.mobile-panel[open] {
+  animation: drawer-enter var(--motion-surface);
+}
+.confirm-action[open] {
+  animation: scale-in 220ms var(--ease-settle);
+}
+:is(.mobile-panel, .confirm-action)[open]::backdrop {
+  animation: fade-in 180ms ease-out;
+}
+.value-label,
+.studio-notice,
+.studio-status [role="status"],
+.review-banner-input,
+.review-feedback-input,
+.login-command,
+.order-form [role="status"],
+.session-empty {
+  animation: surface-enter var(--motion-surface);
+}
+.studio-status [role="status"],
+.value-label {
+  display: inline-block;
+}
+.order-form,
+.studio-log,
+.studio-split,
+.dashboard-stats,
+.session-tools {
+  animation: surface-enter var(--motion-surface);
+}
+.welcome :is(h1, p, div) {
+  animation: reveal 380ms var(--ease-settle) backwards;
+}
+.welcome h1 {
+  animation-delay: 50ms;
+}
+.welcome p {
+  animation-delay: 105ms;
+}
+.welcome div {
+  animation-delay: 155ms;
+}
+.welcome svg > path[pathLength] {
+  stroke-dasharray: 1;
+  animation: draw 650ms var(--ease-settle) backwards;
+}
+.welcome > svg > path:last-child {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: twinkle 480ms 200ms var(--ease-settle) backwards;
+}
+.primary-action svg,
+.session-title svg,
+.session-jump svg {
+  transition: transform 180ms var(--ease-settle);
+}
+.studio-file,
+.studio-primary,
+.studio-icon,
+.view-switch button {
+  transition:
+    background-color 160ms,
+    color 160ms,
+    transform 160ms var(--ease-settle);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.primary-action:not(:disabled), .session-title a, .session-jump):hover svg:last-child {
+    transform: translateX(2px);
+  }
+  .dashboard-stats button:enabled:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+      .primary-action,
+      .feed-action-btn,
+      .review-action-btn,
+      .review-banner-button,
+      .studio-primary,
+      .studio-icon,
+      .btn-submit,
+      .new-order,
+      .dashboard-stats button
+    ):not(:disabled):active {
+    transform: scale(0.97);
+    transition-duration: 90ms;
+  }
+  .refreshing {
+    animation: spin-once 900ms linear infinite;
+  }
+  .loading-text {
+    position: relative;
+    overflow: hidden;
+  }
+  .loading-text::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      var(--color-accent-subtle) 50%,
+      transparent 65%
+    );
+    animation: sweep 1.4s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-header:hover .logo-mark,
+  .agent-item:hover .agent-avatar,
+  .dashboard .new-order:hover,
+  .review-banner-button:not(:disabled):hover,
+  :is(.feed-action-btn, .btn-stop, .btn-complete, .review-action-btn, .guide-link):not(
+      :disabled
+    ):hover {
+    transform: none;
+  }
+}

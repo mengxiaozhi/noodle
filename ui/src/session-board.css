@@ -1,0 +1,195 @@
+.session-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.session-lane {
+  padding: 6px;
+  border-radius: 15px;
+  min-width: 0;
+  background: var(--color-bg-depth);
+  border: 1px solid var(--color-border-subtle);
+}
+.session-lane h2 {
+  color: var(--color-text-secondary);
+  font-weight: 550;
+  font-size: 13px;
+  padding: 7px 9px 12px;
+}
+.session-lane[data-lane="attention"] h2 svg {
+  color: var(--color-yellow);
+}
+.session-lane[data-lane="doing"] h2 svg {
+  color: var(--color-blue);
+}
+.session-lane[data-lane="history"] h2 svg {
+  color: var(--color-green);
+}
+.session-lane h2 > span {
+  margin-left: auto;
+  padding: 2px 7px;
+  background: var(--color-bg-surface-active);
+  font: 12px var(--font-mono);
+  border-radius: 6px;
+}
+.session-lane > p {
+  font-size: 13px;
+  border: 1px dashed var(--color-border-subtle);
+  text-align: center;
+  padding: 22px 0;
+  border-radius: 10px;
+  color: var(--color-text-tertiary);
+}
+.session-card {
+  border-radius: 10px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: 0 2px 4px #0002;
+  transition:
+    background-color 180ms,
+    border-color 180ms;
+  overflow-wrap: anywhere;
+}
+.session-card + .session-card {
+  margin-top: 6px;
+}
+.session-card:hover,
+.session-card:focus-within,
+.session-card:has([aria-expanded="true"]) {
+  border-color: var(--color-border-active);
+  background: var(--color-bg-surface-hover);
+}
+.card-summary {
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  border-radius: 10px;
+}
+.card-heading {
+  justify-content: space-between;
+}
+.card-heading strong {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.card-heading svg,
+.event-more svg {
+  flex: none;
+  color: var(--color-text-tertiary);
+  transition: transform var(--motion-surface);
+}
+[aria-expanded="true"] .card-heading svg,
+.event-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.card-summary-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 5px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.card-summary[aria-expanded="true"] .card-summary-text {
+  -webkit-line-clamp: unset;
+}
+.card-meta {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+  font: 12px var(--font-mono);
+}
+.card-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-surface),
+    opacity 200ms;
+}
+.card-fold > div {
+  overflow: hidden;
+}
+.card-fold[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.card-details {
+  padding: 12px 0;
+  margin: 0 14px;
+  border-top: 1px solid var(--color-border-active);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.card-details code {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+.card-details dl {
+  margin: 8px 0;
+}
+.card-details dl div,
+.card-timeline li {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 3px 0;
+}
+.card-details dt {
+  flex: none;
+}
+.card-timeline {
+  margin: 10px 0 10px 4px;
+  padding-left: 14px;
+  border-left: 1px solid var(--color-border-active);
+}
+.card-timeline li {
+  position: relative;
+}
+.card-timeline li::before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  left: -18px;
+  top: 9px;
+  background: var(--color-border-active);
+  border-radius: 50%;
+}
+.card-timeline [data-state="completed"]::before {
+  background: var(--color-green);
+}
+.card-timeline [data-state="active"]::before,
+.card-timeline [data-state="merging"]::before {
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-dim);
+}
+.card-timeline [data-state="failed"]::before {
+  background: var(--color-red);
+}
+.session-jump {
+  justify-content: center;
+  min-height: 35px;
+  border-radius: 8px;
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: 13px;
+}
+.session-jump:hover {
+  background: var(--color-accent);
+  color: var(--color-bg-depth);
+}
+@container (max-width:740px) {
+  .session-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .session-lane > p {
+    padding: 10px;
+  }
+}

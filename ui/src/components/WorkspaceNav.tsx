@@ -36,6 +36,7 @@ export function WorkspaceNav() {
       </header>
       <dialog
         className="mobile-panel"
+        data-view={view}
         ref={dialog}
         onClose={() => setView(null)}
         aria-label={t(view === "menu" ? "Main navigation" : "Details")}

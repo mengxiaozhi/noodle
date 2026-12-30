@@ -1,8 +1,26 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, ArrowDown, Search, Plus, ChevronRight } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowDown,
+  Search,
+  Plus,
+  ChevronRight,
+  LayoutList,
+  Columns3,
+  Layers,
+  Activity,
+  BadgeCheck,
+  CircleCheck,
+  CircleX,
+  Wallet,
+} from "lucide-react";
 import { useSuspenseSnapshot, formatCost, formatDuration } from "~/client";
 import type { Snapshot } from "~/client";
+import { SelectionMarker } from "./SelectionMarker";
+import { RollingValue } from "./RollingValue";
+import { SessionBoard, StatusBadge } from "./SessionBoard";
+import { RecentActivity } from "./RecentActivity";
 import { useT } from "~/i18n";
 
 const columns = [
@@ -15,42 +33,68 @@ const columns = [
   ["cost", "COST"],
 ] as const;
 type SortKey = (typeof columns)[number][0];
-const filters = ["TOTAL", "ACTIVE", "COMPLETED", "FAILED"] as const;
+const filters = ["TOTAL", "ACTIVE", "REVIEW", "COMPLETED", "FAILED"] as const;
+const icons = {
+  TOTAL: Layers,
+  ACTIVE: Activity,
+  REVIEW: BadgeCheck,
+  COMPLETED: CircleCheck,
+  FAILED: CircleX,
+};
 type Filter = (typeof filters)[number];
 
 function sessionRows(snapshot: Snapshot, t: (s: string) => string) {
-  const reviews = new Map(snapshot.pending_reviews?.map((r) => [r.session_id, r.order_id]));
+  const reviews = new Map(snapshot.pending_reviews?.map((r) => [r.session_id, r]));
+  const bySession = new Map(
+    snapshot.orders.flatMap((order) =>
+      order.stages
+        .filter((stage) => stage.session_id)
+        .map((stage) => [stage.session_id, order] as const),
+    ),
+  );
   return [...snapshot.active, ...snapshot.recent].map((s, index) => {
     const active = index < snapshot.active.length;
     const status = s.status.toLowerCase();
     const completed = ["done", "completed", "merged"].includes(status);
     const failed = ["failed", "error"].includes(status);
+    const review = reviews.get(s.id);
     let group: Filter | undefined;
-    if (active) {
+    if (review) {
+      group = "REVIEW";
+    } else if (active) {
       group = "ACTIVE";
     } else if (completed) {
       group = "COMPLETED";
     } else if (failed) {
       group = "FAILED";
     }
-    const review = reviews.get(s.id);
+    const order = bySession.get(s.id);
     const name = s.display_name === s.id ? "" : s.display_name;
     return {
       id: s.id,
-      title: s.title || name || (s.task_key && t(s.task_key)) || s.id,
+      title:
+        s.title || review?.title || order?.title || name || (s.task_key && t(s.task_key)) || s.id,
       status: t(review ? "Ready for review" : status),
-      review,
+      review: review?.order_id,
+      description: review?.reason || s.current_action || s.worktree_name,
+      stages:
+        order?.stages.map((stage, slot) => ({
+          status: stage.status,
+          task_key: stage.task_key,
+          skill: stage.skill,
+          key: `${order.id}:${slot}`,
+        })) ?? [],
       group,
       host: s.remote_host || (active ? t("local") : null),
-      model: s.model || null,
+      model: s.model || review?.model || null,
       duration: active || s.duration_seconds > 0 ? s.duration_seconds : null,
       cost: active || s.total_cost_usd > 0 ? s.total_cost_usd : null,
     };
   });
 }
-type Row = ReturnType<typeof sessionRows>[number];
+export type SessionRow = ReturnType<typeof sessionRows>[number];
 
-function SessionLine({ row }: { row: Row }) {
+function SessionLine({ row }: { row: SessionRow }) {
   const t = useT();
   const link = row.review ? (
     <Link to="/reviews" search={{ order: row.review }}>
@@ -63,14 +107,6 @@ function SessionLine({ row }: { row: Row }) {
       <ChevronRight size={15} />
     </Link>
   );
-  let color = "bg-border-subtle";
-  if (row.review || row.group === "ACTIVE") {
-    color = "bg-accent";
-  } else if (row.group === "FAILED") {
-    color = "bg-red";
-  } else if (row.group === "COMPLETED") {
-    color = "bg-green";
-  }
   return (
     <tr className="session-line">
       <td className="session-id" title={row.id}>
@@ -78,9 +114,7 @@ function SessionLine({ row }: { row: Row }) {
       </td>
       <td className="session-title">{link}</td>
       <td className="session-status">
-        <span data-testid="status-badge" className={color}>
-          {row.status}
-        </span>
+        <StatusBadge row={row} />
       </td>
       <td data-label={t("HOST")}>{row.host ?? "—"}</td>
       <td data-label={t("MODEL")}>{row.model ?? "—"}</td>
@@ -99,7 +133,10 @@ export function Dashboard() {
   const [ascending, setAscending] = useState(true);
   const [filter, setFilter] = useState<Filter>("TOTAL");
   const [query, setQuery] = useState("");
+  const [board, setBoard] = useState(false);
+  const [expanded, setExpanded] = useState<string>();
   const all = sessionRows(snapshot, t);
+  const hasHistory = snapshot.feed_events.some((e) => e.session_id === "loop");
   const match = query.trim().toLowerCase();
   const rows = all
     .filter(
@@ -141,58 +178,91 @@ export function Dashboard() {
       </header>
       <div className="session-grid">
         <div className="dashboard-stats" data-testid="stats-bar">
-          {filters.map((key) => (
-            <button
-              type="button"
-              key={key}
-              onClick={() => setFilter(key)}
-              aria-pressed={filter === key}
-            >
-              <span>{t(key)}</span>
-              <strong>
-                {key === "TOTAL" ? all.length : all.filter((r) => r.group === key).length}
-              </strong>
-            </button>
-          ))}
+          {filters.map((key) => {
+            const Icon = icons[key];
+            return (
+              <button
+                type="button"
+                key={key}
+                onClick={() => setFilter(key)}
+                disabled={all.length === 0}
+                data-filter={key}
+                aria-pressed={filter === key}
+              >
+                <span>
+                  <Icon size={15} />
+                  {t(key)}
+                </span>
+                <strong>
+                  <RollingValue
+                    value={String(
+                      key === "TOTAL" ? all.length : all.filter((r) => r.group === key).length,
+                    )}
+                  />
+                </strong>
+              </button>
+            );
+          })}
           <div>
-            <span>{t("COST")}</span>
-            <strong>{formatCost(snapshot.total_cost_usd)}</strong>
+            <span>
+              <Wallet size={15} />
+              {t("COST")}
+            </span>
+            <strong>
+              <RollingValue value={formatCost(snapshot.total_cost_usd)} />
+            </strong>
           </div>
         </div>
-        {all.length > 0 && (
-          <div className="session-tools">
-            <label>
-              <Search size={17} />
-              <input
-                type="search"
-                aria-label={t("Search sessions")}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("Search by title, ID or model")}
-              />
-            </label>
-            <output>
-              {rows.length} / {all.length}
-            </output>
-            <div className="session-sort">
-              <select
-                aria-label={t("Sort by")}
-                value={sortKey}
-                onChange={(e) => sort(e.target.value as SortKey)}
-              >
-                {columns.map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {t(label)}
-                  </option>
-                ))}
-              </select>
-              <button type="button" aria-label={nextDirection} onClick={() => sort(sortKey)}>
-                <Direction size={16} />
-              </button>
-            </div>
+        <div className="session-tools">
+          <div className="view-switch" role="group" aria-label={t("Session view")}>
+            <SelectionMarker selection={Number(board)} />
+            <button type="button" aria-pressed={!board} onClick={() => setBoard(false)}>
+              <LayoutList size={15} />
+              {t("List")}
+            </button>
+            <button type="button" aria-pressed={board} onClick={() => setBoard(true)}>
+              <Columns3 size={15} />
+              {t("Board")}
+            </button>
           </div>
+          {all.length > 0 && (
+            <>
+              <label>
+                <Search size={17} />
+                <input
+                  type="search"
+                  aria-label={t("Search sessions")}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t("Search by title, ID or model")}
+                />
+              </label>
+              <output>
+                {rows.length} / {all.length}
+              </output>
+              <div className={board ? "session-sort board-sort" : "session-sort"}>
+                <select
+                  aria-label={t("Sort by")}
+                  value={sortKey}
+                  onChange={(e) => sort(e.target.value as SortKey)}
+                >
+                  {columns.map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {t(label)}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" aria-label={nextDirection} onClick={() => sort(sortKey)}>
+                  <Direction size={16} />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+        {board && (rows.length > 0 || all.length === 0) && (
+          <SessionBoard rows={rows} expanded={expanded} onExpand={setExpanded} />
         )}
-        {rows.length > 0 ? (
+        {!board && rows.length > 0 && (
           <table aria-label={t("Dashboard")}>
             <thead>
               <tr>
@@ -210,26 +280,33 @@ export function Dashboard() {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody key={filter}>
               {rows.map((row) => (
                 <SessionLine key={row.id} row={row} />
               ))}
             </tbody>
           </table>
-        ) : (
+        )}
+        {rows.length === 0 && all.length > 0 && (
           <div className="session-empty">
-            {all.length > 0 ? (
+            <p>{t("No matching sessions")}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setFilter("TOTAL");
+              }}
+            >
+              {t("Reset filters")}
+            </button>
+          </div>
+        )}
+        {!board && all.length === 0 && (
+          <div className="session-empty">
+            {hasHistory ? (
               <>
-                <p>{t("No matching sessions")}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setFilter("TOTAL");
-                  }}
-                >
-                  {t("Reset filters")}
-                </button>
+                <p>{t("No sessions since startup.")}</p>
+                <Link to="/">{t("View the live feed")}</Link>
               </>
             ) : (
               <>
@@ -243,6 +320,7 @@ export function Dashboard() {
             )}
           </div>
         )}
+        <RecentActivity events={snapshot.feed_events} />
       </div>
     </main>
   );

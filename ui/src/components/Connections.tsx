@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Copy, RefreshCw, Terminal } from "lucide-react";
 import { useConfig, useSendControl, useSuspenseSnapshot } from "~/client";
 import type { ConfigDefaults } from "~/client";
+import { SelectionMarker } from "./SelectionMarker";
 import { useT } from "~/i18n";
 
 const providers = {
@@ -30,7 +31,7 @@ function LoginCommand({ command }: { command: string }) {
         <Terminal size={16} />
         <code>{command}</code>
         <button type="button" onClick={copy}>
-          <Copy size={14} />
+          {status === "copied" ? <Check size={14} /> : <Copy size={14} />}
           {t(status === "copied" ? "Copied" : "Copy command")}
         </button>
       </div>
@@ -52,12 +53,16 @@ export function Connections() {
           onClick={() => void refetch()}
           disabled={isFetching}
         >
-          <RefreshCw size={14} />
+          <RefreshCw className={isFetching ? "refreshing" : ""} size={14} />
           {t("Check again")}
         </button>
       </header>
       {isError && <p role="alert">{t("Unable to load AI settings.")}</p>}
-      {!data && !isError && <p role="status">{t("Loading settings…")}</p>}
+      {!data && !isError && (
+        <p className="loading-text" role="status">
+          {t("Loading settings…")}
+        </p>
+      )}
       {data && <OrderForm config={data} checking={isFetching || isError} />}
     </main>
   );
@@ -122,6 +127,7 @@ function OrderForm({ config, checking }: { config: ConfigDefaults; checking: boo
       <fieldset disabled={isPending}>
         <legend>{t("CLI")}</legend>
         <div className="provider-options">
+          <SelectionMarker selection={provider} />
           {ids.map((id) => (
             <label key={id} className={id === provider ? "chosen" : ""}>
               <input

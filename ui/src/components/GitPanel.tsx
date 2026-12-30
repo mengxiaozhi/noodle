@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   GitCompareArrows,
 } from "lucide-react";
+import { SelectionMarker } from "./SelectionMarker";
 import { useT } from "~/i18n";
 import { project, projectError } from "~/client/project";
 import type { Change, Overview, Preview } from "~/client/project";
@@ -169,7 +170,11 @@ function ChangePreview({
           </button>
         </div>
       )}
-      {preview.isPending && <p className="studio-empty">{t("Loading…")}</p>}
+      {preview.isPending && (
+        <p role="status" className="studio-empty loading-text">
+          {t("Loading…")}
+        </p>
+      )}
       {data && !preview.isError && <Patch diff={data.diff} />}
     </section>
   );
@@ -265,11 +270,12 @@ export function GitPanel() {
             void refresh();
           }}
         >
-          <RefreshCw size={17} />
+          <RefreshCw className={overview.isFetching ? "refreshing" : ""} size={17} />
         </button>
       </header>
       <div className="studio-tools">
         <div className="studio-tabs">
+          <SelectionMarker selection={tab} />
           {tabs.map(({ title, icon: Icon }, i) => (
             <button
               type="button"
@@ -309,7 +315,11 @@ export function GitPanel() {
           {t(notice)}
         </div>
       )}
-      {overview.isPending && <p className="studio-empty">{t("Loading…")}</p>}
+      {overview.isPending && (
+        <p role="status" className="studio-empty loading-text">
+          {t("Loading…")}
+        </p>
+      )}
       {data &&
         !overview.error &&
         (tab === 0 ? (

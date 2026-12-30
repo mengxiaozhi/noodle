@@ -24,7 +24,7 @@ export function Welcome({ paused, failed }: { paused: boolean; failed: boolean }
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <path d="M44 28 113 6M45 32l72-14M49 32v18m9-21v13m9-14v22m9-24v20" />
+        <path pathLength={1} d="M44 28 113 6M45 32l72-14M49 32v18m9-21v13m9-14v22m9-24v20" />
         <path
           d="M17 56h94c-3 21-17 35-36 39H53C34 91 20 77 17 56Z"
           fill="var(--color-accent-subtle)"

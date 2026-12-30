@@ -66,10 +66,22 @@
   flex-wrap: wrap;
   border-bottom: 1px solid var(--color-border-subtle);
 }
+.studio-tabs {
+  background: var(--color-bg-feed);
+  border-radius: 10px;
+  gap: 2px;
+  padding: 4px;
+}
 .studio-tabs button {
   color: var(--color-text-secondary);
+  transition:
+    color 150ms,
+    background-color 150ms;
 }
-.studio-tabs button[aria-pressed="true"],
+.studio-tabs button[aria-pressed="true"] {
+  color: var(--color-accent);
+  background: transparent;
+}
 .studio .studio-file[aria-pressed="true"] {
   color: var(--color-accent);
   background: var(--color-accent-dim);
