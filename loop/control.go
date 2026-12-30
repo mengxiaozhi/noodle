@@ -17,10 +17,10 @@ import (
 	"github.com/poteto/noodle/internal/stringx"
 )
 
-func (l *Loop) controlPaths() (controlPath string, ackPath string, lockPath string) {
-	return filepath.Join(l.runtimeDir, "control.ndjson"),
-		filepath.Join(l.runtimeDir, "control-ack.ndjson"),
-		filepath.Join(l.runtimeDir, "control.lock")
+func controlPaths(runtimeDir string) (controlPath string, ackPath string, lockPath string) {
+	return filepath.Join(runtimeDir, "control.ndjson"),
+		filepath.Join(runtimeDir, "control-ack.ndjson"),
+		filepath.Join(runtimeDir, "control.lock")
 }
 
 func (l *Loop) lastAppliedSeqPath() string {
@@ -28,7 +28,7 @@ func (l *Loop) lastAppliedSeqPath() string {
 }
 
 func (l *Loop) hydrateProcessedCommands() error {
-	_, ackPath, _ := l.controlPaths()
+	_, ackPath, _ := controlPaths(l.runtimeDir)
 	file, err := os.Open(ackPath)
 	if err != nil {
 		if !os.IsNotExist(err) {
@@ -74,9 +74,8 @@ func (l *Loop) hydrateProcessedCommands() error {
 	return nil
 }
 
-func (l *Loop) processControlCommands() error {
-	controlPath, ackPath, lockPath := l.controlPaths()
-	if err := os.MkdirAll(l.runtimeDir, 0o755); err != nil {
+func withControlLock(lockPath string, run func() error) error {
+	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
 		return fmt.Errorf("create runtime directory: %w", err)
 	}
 	lock, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o644)
@@ -92,27 +91,60 @@ func (l *Loop) processControlCommands() error {
 		_ = releaseFileLock(lock.Fd())
 	}()
 
-	data, err := os.ReadFile(controlPath)
-	if err != nil {
-		if os.IsNotExist(err) {
+	return run()
+}
+
+// AppendControlCommand queues a web command under the same lock held during
+// consumption, so an append cannot be lost between the read and truncation.
+func AppendControlCommand(runtimeDir string, cmd ControlCommand) error {
+	path, _, lockPath := controlPaths(runtimeDir)
+	return withControlLock(lockPath, func() error {
+		file, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+		if err != nil {
+			return fmt.Errorf("open control file: %w", err)
+		}
+		defer file.Close()
+
+		line, err := json.Marshal(cmd)
+		if err != nil {
+			return fmt.Errorf("encode control command: %w", err)
+		}
+		if _, err := file.Write(append(line, '\n')); err != nil {
+			return fmt.Errorf("append control command: %w", err)
+		}
+		return nil
+	})
+}
+
+func (l *Loop) processControlCommands() error {
+	controlPath, ackPath, lockPath := controlPaths(l.runtimeDir)
+	return withControlLock(lockPath, func() error {
+		data, err := os.ReadFile(controlPath)
+		if err != nil {
+			if os.IsNotExist(err) {
+				return nil
+			}
+			return fmt.Errorf("read control file: %w", err)
+		}
+
+		// Rewriting an empty queue triggers another filesystem wakeup.
+		if len(data) == 0 {
 			return nil
 		}
-		return fmt.Errorf("read control file: %w", err)
-	}
-
-	acks := l.processControlLines(data)
-	if l.TestControlAckBarrier != nil {
-		l.TestControlAckBarrier()
-	}
-	if len(acks) > 0 {
-		if err := appendAcks(ackPath, acks); err != nil {
-			return err
+		acks := l.processControlLines(data)
+		if l.TestControlAckBarrier != nil {
+			l.TestControlAckBarrier()
 		}
-	}
-	if err := os.WriteFile(controlPath, []byte{}, 0o644); err != nil {
-		return fmt.Errorf("truncate control file: %w", err)
-	}
-	return nil
+		if len(acks) > 0 {
+			if err := appendAcks(ackPath, acks); err != nil {
+				return err
+			}
+		}
+		if err := os.WriteFile(controlPath, []byte{}, 0o644); err != nil {
+			return fmt.Errorf("truncate control file: %w", err)
+		}
+		return nil
+	})
 }
 
 // processControlLines parses NDJSON command lines, deduplicates, and applies
