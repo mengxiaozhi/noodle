@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/reac
 import { ActiveChannelProvider } from "~/client";
 import { connectWS } from "~/client/ws";
 import type { ChannelId } from "~/client";
-import { Sidebar } from "~/components/Sidebar";
+import { WorkspaceNav } from "~/components/WorkspaceNav";
 import "~/app.css";
 
 const queryClient = new QueryClient({
@@ -47,7 +47,7 @@ function RootComponent() {
       <WSConnectionBridge />
       <Suspense fallback={<div className="h-screen bg-bg-depth" />}>
         <div className="app-layout h-screen">
-          <Sidebar />
+          <WorkspaceNav />
           <Outlet />
         </div>
       </Suspense>

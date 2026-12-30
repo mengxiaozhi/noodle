@@ -1,3 +1,4 @@
+import { ConfirmAction } from "./ConfirmAction";
 import { useT } from "~/i18n";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSuspenseSnapshot, useSessionEvents, useSendControl, formatCost } from "~/client";
@@ -33,7 +34,7 @@ function AgentHeader({
     <header className="feed-header">
       <div className="feed-title">
         {session.display_name}
-        {session.task_key && <span className="feed-badge badge-task">{session.task_key}</span>}
+        {session.task_key && <span className="feed-badge badge-task">{t(session.task_key)}</span>}
         <span className="feed-badge">{session.model}</span>
         <span className="feed-badge" style={{ color, borderColor: color }}>
           {t(session.status)}
@@ -49,14 +50,14 @@ function AgentHeader({
         >
           {formatCost(session.total_cost_usd)}
         </span>
-        <button
-          type="button"
+        <ConfirmAction
+          prompt={t("Stop all running agents?")}
           className="feed-action-btn stop-btn"
           onClick={onStopAll}
           disabled={isPending}
         >
           {t("Stop All")}
-        </button>
+        </ConfirmAction>
       </div>
     </header>
   );
@@ -90,7 +91,7 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
 
   function handleSubmit() {
     const prompt = input.trim();
-    if (!prompt) {
+    if (!prompt || isControlPending) {
       return;
     }
     send({ action: "steer", target: sessionId, prompt });

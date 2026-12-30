@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Copy, RefreshCw, Terminal } from "lucide-react";
-import { useConfig, useSendControl, useSuspenseSnapshot, type ConfigDefaults } from "~/client";
+import { useConfig, useSendControl, useSuspenseSnapshot } from "~/client";
+import type { ConfigDefaults } from "~/client";
 import { useT } from "~/i18n";
 
 const providers = {
@@ -75,25 +76,24 @@ function OrderForm({ config, checking }: { config: ConfigDefaults; checking: boo
   });
   const tasks = config.task_types.filter((key) => key !== "schedule");
   const [selected, setSelected] = useState("");
-  const task = tasks.includes(selected)
-    ? selected
-    : tasks.includes("execute")
-      ? "execute"
-      : tasks[0];
+  const defaultTask = tasks.includes("execute") ? "execute" : tasks[0];
+  const task = tasks.includes(selected) ? selected : defaultTask;
   const [prompt, setPrompt] = useState("");
   const [notice, setNotice] = useState<"sent" | "error" | null>(null);
   const model = models[provider].trim();
   const local = config.runtime === "process";
   const available = !local || config.cli_available[provider];
-  const ready = available && !checking && !!task && !!prompt.trim() && !!model && !isPending;
+  const ready = available && !checking && Boolean(task && prompt.trim() && model) && !isPending;
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!ready) return;
+    if (!ready) {
+      return;
+    }
     setNotice(null);
     mutate(
       {
         action: "enqueue",
-        order_id: "ui-" + crypto.randomUUID(),
+        order_id: `ui-${crypto.randomUUID()}`,
         task_key: task,
         skill: task,
         model,
@@ -173,7 +173,9 @@ function OrderForm({ config, checking }: { config: ConfigDefaults; checking: boo
             {t("Skill")}
             <select required value={task ?? ""} onChange={(e) => setSelected(e.target.value)}>
               {tasks.map((key) => (
-                <option key={key}>{key}</option>
+                <option value={key} key={key}>
+                  {t(key)}
+                </option>
               ))}
             </select>
           </label>
@@ -185,7 +187,7 @@ function OrderForm({ config, checking }: { config: ConfigDefaults; checking: boo
           {t("Describe the work")}
           <textarea
             required
-            maxLength={10000}
+            maxLength={10_000}
             rows={4}
             value={prompt}
             onChange={(e) => {

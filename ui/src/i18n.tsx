@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useMemo } from "react";
+import type { ReactNode } from "react";
 import { Languages } from "lucide-react";
 import messages from "./zh-TW.json";
 
@@ -6,12 +7,16 @@ type Language = "zh-TW" | "en";
 const key = "noodle.language";
 const LanguageContext = createContext<{ language: Language; change: (value: Language) => void }>({
   language: "en",
-  change: () => {},
+  change: () => {
+    /* Standalone components have no preference store. */
+  },
 });
 
 function initialLanguage(): Language {
   try {
-    if (localStorage.getItem(key) === "en") return "en";
+    if (localStorage.getItem(key) === "en") {
+      return "en";
+    }
   } catch {
     // Private browsing can disable storage.
   }
@@ -28,9 +33,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       // Keep the in-memory selection for this tab.
     }
   }, [language]);
-  return (
-    <LanguageContext.Provider value={{ language, change }}>{children}</LanguageContext.Provider>
-  );
+  const value = useMemo(() => ({ language, change }), [language]);
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 const translations = new Map<string, string>(Object.entries(messages));

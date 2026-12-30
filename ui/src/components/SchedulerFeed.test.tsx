@@ -38,7 +38,7 @@ describe("SchedulerFeed", () => {
 
   it("renders empty state when no scheduler session", () => {
     render(<SchedulerFeed />);
-    expect(screen.getByText(/The scheduler starts when you run/)).toBeInTheDocument();
+    expect(screen.getByText("New AI order")).toBeInTheDocument();
     expect(screen.getByText("Learn how the loop works")).toBeInTheDocument();
   });
 

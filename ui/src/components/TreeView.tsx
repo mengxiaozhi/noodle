@@ -71,7 +71,7 @@ function nodeHTML(data: TreeNodeData, t: ReturnType<typeof useT>): string {
   const cardClass = isActive ? "tree-node-card node-active" : "tree-node-card";
   const dotClass = isActive ? "tree-node-dot tree-node-dot-active" : "tree-node-dot";
 
-  return `<div xmlns="http://www.w3.org/1999/xhtml" class="${cardClass}" style="border-color:${borderColor}"><div class="tree-node-header"><span class="${dotClass}" style="background:${dotColor}"></span><span class="tree-node-name">${esc(data.type === "scheduler" ? t("Scheduler") : data.name)}</span></div>${statusLine}${detail}${costLine}</div>`;
+  return `<div xmlns="http://www.w3.org/1999/xhtml" class="${cardClass}" style="border-color:${borderColor}"><div class="tree-node-header"><span class="${dotClass}" style="background:${dotColor}"></span><span class="tree-node-name">${esc(data.type === "order" ? data.name : t(data.name))}</span></div>${statusLine}${detail}${costLine}</div>`;
 }
 
 function nodeKey(d: HierarchyNode<TreeNodeData>): string {
@@ -142,8 +142,11 @@ function renderTree(
       // Restore previous position.
       svg.call(zoomBehavior.transform, savedTransform);
     } else {
-      // Center on the scheduler (root) node.
-      const t = zoomIdentity.translate(width / 2, height / 2);
+      // Leave room below the root for the first order and its stages.
+      const t = zoomIdentity.translate(
+        width / 2,
+        rootNode.children?.length ? Math.min(110, height / 4) : height / 2,
+      );
       svg.call(zoomBehavior.transform, t);
     }
   }
@@ -221,7 +224,7 @@ function renderTree(
       const rect = (this as SVGForeignObjectElement).getBoundingClientRect();
       const tip = document.createElement("div");
       tip.className = "overflow-tooltip";
-      tip.textContent = d.data.name;
+      tip.textContent = d.data.type === "order" ? d.data.name : options.t(d.data.name);
       tip.style.left = `${rect.left + rect.width / 2}px`;
       tip.style.top = `${rect.top}px`;
       tip.style.transform = "translateX(-50%) translateY(-100%) translateY(-6px)";

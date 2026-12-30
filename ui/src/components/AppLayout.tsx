@@ -4,7 +4,7 @@ import { ContextPanel } from "./ContextPanel";
 
 export function AppLayout() {
   return (
-    <div className="grid grid-cols-[1fr_300px] h-full overflow-hidden">
+    <div className="feed-layout grid grid-cols-[1fr_300px] h-full overflow-hidden">
       <FeedKeyboardHandler />
       <FeedPanel />
       <ContextPanel />

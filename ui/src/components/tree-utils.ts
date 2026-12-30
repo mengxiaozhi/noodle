@@ -1,3 +1,4 @@
+import { orderVisibility } from "./order-visibility";
 import type { Snapshot, Session, Order } from "~/client";
 
 export interface TreeNodeData {
@@ -16,7 +17,9 @@ export function snapshotToHierarchy(snapshot: Snapshot): TreeNodeData {
     name: "Scheduler",
     type: "scheduler",
     status: snapshot.loop_state,
-    children: snapshot.orders.map((order) => orderToNode(order, snapshot.sessions)),
+    children: orderVisibility(snapshot).visibleOrders.map((order) =>
+      orderToNode(order, snapshot.sessions),
+    ),
   };
 }
 

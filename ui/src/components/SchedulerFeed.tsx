@@ -1,7 +1,10 @@
+import { orderVisibility } from "./order-visibility";
+import { ConfirmAction } from "./ConfirmAction";
 import { useT } from "~/i18n";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { useSuspenseSnapshot, useSessionEvents, useSendControl, formatCost } from "~/client";
+import { Welcome } from "./Welcome";
+import { Pause, Play } from "lucide-react";
+import { useSuspenseSnapshot, useSessionEvents, useSendControl } from "~/client";
 import type { Session } from "~/client";
 import { StreamingDelta } from "./StreamingDelta";
 import { groupConsecutiveTools } from "./group-tools";
@@ -11,35 +14,20 @@ function findSchedulerSession(sessions: Session[]): Session | undefined {
   return sessions.find((s) => s.task_key?.toLowerCase().trim() === "schedule");
 }
 
-function isBootstrapScheduleSession(session: Session): boolean {
-  return session.id.toLowerCase().startsWith("bootstrap-schedule");
-}
-
-function isScheduleOnlyOrder(order: { stages: { task_key?: string }[] }): boolean {
-  return (
-    order.stages.length > 0 &&
-    order.stages.every((s) => s.task_key?.toLowerCase().trim() === "schedule")
-  );
-}
-
 export function SchedulerFeed() {
   const t = useT();
   const { data: snapshot } = useSuspenseSnapshot();
-  const { mutate: send, isPending } = useSendControl();
+  const { mutate: send, isPending, isError } = useSendControl();
   const [input, setInput] = useState("");
 
   const schedulerSession = findSchedulerSession(snapshot.sessions);
   const activeSchedulerSession = snapshot.active.find(
     (s) => s.task_key?.toLowerCase().trim() === "schedule" && s.status === "running",
   );
-  const bootstrapScheduleSession = snapshot.sessions.find(
-    (s) => s.status === "running" && isBootstrapScheduleSession(s),
-  );
-  const isBootstrappingSchedule = Boolean(bootstrapScheduleSession);
-  const isBootstrappingSchedulePending =
-    snapshot.loop_state === "running" &&
-    !schedulerSession &&
-    snapshot.orders.some(isScheduleOnlyOrder);
+  const {
+    bootstrapScheduleRunning: isBootstrappingSchedule,
+    bootstrapSchedulePending: isBootstrappingSchedulePending,
+  } = orderVisibility(snapshot);
   const isSchedulerThinking =
     snapshot.loop_state === "running" && Boolean(activeSchedulerSession?.current_action?.trim());
   const initialEvents = schedulerSession?.id
@@ -60,28 +48,25 @@ export function SchedulerFeed() {
 
   const items = useMemo(() => groupConsecutiveTools(events), [events]);
 
+  const paused = snapshot.loop_state === "paused";
   let emptyMessage: React.ReactNode | undefined;
   if (events.length === 0) {
     if (isBootstrappingSchedule || isBootstrappingSchedulePending) {
       emptyMessage = t("Bootstrapping schedule skill. This usually takes a few seconds.");
-    } else if (!schedulerSession) {
-      emptyMessage = (
-        <>
-          {t("The scheduler starts when you run ")}
-          <code style={{ fontFamily: "var(--font-mono)" }}>noodle start</code>
-          {t(" and have skills installed.")}
-          <br />
-          <Link to="/onboarding" style={{ color: "var(--color-accent)" }}>
-            {t("Learn how the loop works")}
-          </Link>
-        </>
-      );
+    } else if (!schedulerSession || schedulerSession.status === "failed" || paused) {
+      emptyMessage = <Welcome paused={paused} failed={schedulerSession?.status === "failed"} />;
+    } else {
+      emptyMessage = t("Waiting for scheduler activity");
     }
+  }
+
+  function toggleSchedule() {
+    send({ action: paused ? "resume" : "pause" });
   }
 
   function handleSubmit() {
     const prompt = input.trim();
-    if (!prompt) {
+    if (!prompt || isPending) {
       return;
     }
     send({ action: "steer", target: "schedule", prompt });
@@ -144,27 +129,33 @@ export function SchedulerFeed() {
           {schedulerSession && <span className="feed-badge">{schedulerSession.model}</span>}
         </div>
         <div className="feed-actions">
-          <span
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: 12,
-              color: "var(--color-text-tertiary)",
-            }}
+          <ConfirmAction
+            prompt={paused ? t("Resume scheduling for this project and its backlog?") : undefined}
+            className="feed-action-btn schedule-control"
+            disabled={isPending || snapshot.loop_state === "draining"}
+            onClick={toggleSchedule}
           >
-            {formatCost(snapshot.total_cost_usd)}
-          </span>
-          <button
-            type="button"
-            className="feed-action-btn stop-btn"
-            onClick={handleStopAll}
-            disabled={isPending}
-          >
-            {t("Stop All")}
-          </button>
+            {paused ? <Play size={14} /> : <Pause size={14} />}
+            {t(paused ? "Resume" : "Pause")}
+          </ConfirmAction>
+          {snapshot.active.length > 0 && (
+            <ConfirmAction
+              prompt={t("Stop all running agents?")}
+              className="feed-action-btn stop-btn"
+              onClick={handleStopAll}
+              disabled={isPending}
+            >
+              {t("Stop All")}
+            </ConfirmAction>
+          )}
         </div>
       </header>
 
-      <div className="feed-watermark">NOODLE</div>
+      {isError && (
+        <p className="control-error" role="alert">
+          {t("Command failed. Try again.")}
+        </p>
+      )}
 
       <VirtualizedFeed
         items={items}
@@ -181,6 +172,7 @@ export function SchedulerFeed() {
         <div className="input-row">
           <div className="input-row-field">
             <textarea
+              aria-label={t("Scheduler instructions")}
               ref={textareaRef}
               value={input}
               onChange={(e) => {

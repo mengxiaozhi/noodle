@@ -2,29 +2,30 @@
 @import "./starry-night-theme.css";
 @import "./noodle.css";
 @import "./connections.css";
+@import "./workspace.css";
 
 @theme {
-  --color-bg-depth: #0a0a0a;
-  --color-bg-feed: #050505;
-  --color-bg-surface: #111111;
+  --color-bg-depth: #131417;
+  --color-bg-feed: #0e0f12;
+  --color-bg-surface: #1a1c20;
   --color-bg-surface-hover: #161616;
   --color-bg-surface-active: #1a1a1a;
-  --color-border-subtle: #222222;
-  --color-border-active: #333333;
+  --color-border-subtle: #292b30;
+  --color-border-active: #43464e;
   --color-text-primary: #e5e5e5;
-  --color-text-secondary: #888888;
-  --color-text-tertiary: #777777;
-  --color-accent: #f5c518;
+  --color-text-secondary: #b8bbc4;
+  --color-text-tertiary: #989da9;
+  --color-accent: #ffcb57;
   --color-accent-dim: rgba(245, 197, 24, 0.12);
   --color-accent-subtle: rgba(245, 197, 24, 0.06);
   --color-green: #4ade80;
   --color-green-glow: rgba(74, 222, 128, 0.1);
   --color-red: #f87171;
-  --color-yellow: #f5c518;
+  --color-yellow: #ffcb57;
   --color-yellow-glow: rgba(245, 197, 24, 0.1);
   --color-blue: #60a5fa;
-  --font-display: "JetBrains Mono", monospace;
-  --font-body: "JetBrains Mono", monospace;
+  --font-display: "Inter", system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "Inter", system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   --animate-pulse-dot: pulse-dot 1.5s ease-in-out infinite;

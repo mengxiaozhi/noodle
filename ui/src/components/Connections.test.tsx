@@ -17,7 +17,7 @@ vi.mock("~/client", () => ({
   useSuspenseSnapshot: () => ({ data: buildSnapshot({ loop_state: "paused" }) }),
 }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  Link: ({ children }: { children: React.ReactNode }) => <a href="/">{children}</a>,
 }));
 beforeEach(() => {
   send.mockReset();

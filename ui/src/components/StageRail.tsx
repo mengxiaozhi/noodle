@@ -20,10 +20,8 @@ export function StageRail({ stages }: { stages: Stage[] }) {
     <div className="stage-rail">
       {stages.map((stage, i) => {
         const isActive = stage.status === "active";
-        const stageKey =
-          stage.session_id ||
-          stage.task_key ||
-          `${stage.skill || "stage"}:${stage.provider}:${stage.model}:${stage.group ?? "none"}`;
+        const label = `${t(stage.task_key || stage.skill || "Stage")} ${i + 1}`;
+        const stageKey = stage.session_id || `${stage.task_key || stage.skill || "stage"}:${i}`;
         return (
           <div
             key={stageKey}
@@ -34,7 +32,7 @@ export function StageRail({ stages }: { stages: Stage[] }) {
             }}
           >
             <div className={`stage-dot ${dotClass[stage.status] || "pending"}`} />
-            <span>{stage.task_key || stage.skill || `${t("Stage")} ${i + 1}`}</span>
+            <span>{label}</span>
           </div>
         );
       })}

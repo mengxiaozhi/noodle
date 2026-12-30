@@ -89,6 +89,7 @@ export function Dashboard() {
   const [sortKey, setSortKey] = useState<SortKey>("id");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
 
+  const sortLabel = sortDir === "asc" ? "ascending" : "descending";
   const rows = sortRows(deriveSessionRows(snapshot), sortKey, sortDir);
 
   const activeCount = snapshot.active.length;
@@ -113,7 +114,7 @@ export function Dashboard() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-bg-depth text-text-primary">
+    <div className="dashboard flex flex-col h-full bg-bg-depth text-text-primary">
       {/* Header */}
       <header className="feed-header">
         <div className="feed-title">{t("Dashboard")}</div>
@@ -132,7 +133,10 @@ export function Dashboard() {
       </header>
 
       {/* Stats bar */}
-      <div className="flex gap-4 px-6 py-4 border-b border-border-subtle" data-testid="stats-bar">
+      <div
+        className="dashboard-stats flex gap-4 px-6 py-4 border-b border-border-subtle"
+        data-testid="stats-bar"
+      >
         <StatCard label={t("TOTAL")} value={totalCount} />
         <StatCard label={t("ACTIVE")} value={activeCount} />
         <StatCard label={t("COMPLETED")} value={recentCount} />
@@ -140,25 +144,27 @@ export function Dashboard() {
       </div>
 
       {/* Session grid */}
-      <div className="flex-1 overflow-auto px-6 py-4">
+      <div className="session-grid flex-1 overflow-auto px-6 py-4">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b-2 border-accent">
               {COLUMNS.map((col) => (
                 <th
                   key={col.key}
-                  onClick={() => handleSort(col.key)}
+                  aria-sort={sortKey === col.key ? sortLabel : undefined}
                   className="text-left px-3 py-2 font-display font-bold text-sm text-accent tracking-wider cursor-pointer select-none hover:underline transition-colors duration-150"
                 >
-                  {t(col.label)}
-                  {sortKey === col.key && (
-                    <span
-                      className="ml-1 inline-block align-middle"
-                      style={{ animation: "scale-in 0.15s cubic-bezier(0.16, 1, 0.3, 1) both" }}
-                    >
-                      {sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
-                    </span>
-                  )}
+                  <button type="button" onClick={() => handleSort(col.key)}>
+                    {t(col.label)}
+                    {sortKey === col.key && (
+                      <span
+                        className="ml-1 inline-block align-middle"
+                        style={{ animation: "scale-in 0.15s cubic-bezier(0.16, 1, 0.3, 1) both" }}
+                      >
+                        {sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
+                      </span>
+                    )}
+                  </button>
                 </th>
               ))}
             </tr>
@@ -168,6 +174,12 @@ export function Dashboard() {
               <tr
                 key={row.id}
                 onClick={() => handleRowClick(row)}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    handleRowClick(row);
+                  }
+                }}
                 className="border-b border-border-subtle border-l-2 border-l-transparent hover:border-l-accent hover:bg-bg-surface cursor-pointer"
                 style={{
                   transition:

@@ -1,3 +1,4 @@
+import { orderVisibility, isScheduleOnlyOrder } from "./order-visibility";
 import { useT, LanguagePicker } from "~/i18n";
 import { useState } from "react";
 import { useActiveChannel, useSuspenseSnapshot, useWSStatus, formatCost } from "~/client";
@@ -91,13 +92,6 @@ function stageNodeKey(orderID: string, stageIndex: number): string {
   return `${orderID}:${stageIndex}`;
 }
 
-function isScheduleOnlyOrder(order: { stages: { task_key?: string }[] }): boolean {
-  return (
-    order.stages.length > 0 &&
-    order.stages.every((s) => s.task_key?.toLowerCase().trim() === "schedule")
-  );
-}
-
 export function Sidebar() {
   const t = useT();
   const { data: snapshot } = useSuspenseSnapshot();
@@ -142,23 +136,13 @@ export function Sidebar() {
   const schedulerRunning = snapshot.sessions.some(
     (s) => s.task_key?.toLowerCase().trim() === "schedule" && s.status === "running",
   );
-  const hasSchedulerSession = snapshot.sessions.some(
-    (s) => s.task_key?.toLowerCase().trim() === "schedule",
-  );
-  const bootstrapScheduleSession = snapshot.sessions.find(
-    (s) => s.id.toLowerCase().startsWith("bootstrap-schedule") && s.status === "running",
-  );
-  const bootstrapScheduleRunning = Boolean(bootstrapScheduleSession);
-  const bootstrapSchedulePending =
-    snapshot.loop_state === "running" &&
-    !hasSchedulerSession &&
-    snapshot.orders.some(isScheduleOnlyOrder);
-  const visibleOrders = snapshot.orders.filter((o) => {
-    if (!isScheduleOnlyOrder(o)) {
-      return true;
-    }
-    return bootstrapScheduleRunning || bootstrapSchedulePending;
-  });
+  const inactiveLabel = snapshot.loop_state === "paused" ? "paused" : "IDLE";
+  const {
+    visibleOrders,
+    bootstrapScheduleSession,
+    bootstrapScheduleRunning,
+    bootstrapSchedulePending,
+  } = orderVisibility(snapshot);
 
   return (
     <aside className="sidebar">
@@ -208,17 +192,17 @@ export function Sidebar() {
         <li>
           <button
             type="button"
-            className={`agent-item manager ${isSchedulerActive ? "active" : ""}`}
+            className={`agent-item manager ${isSchedulerActive && isFeedRoute ? "active" : ""}`}
             onClick={() => selectChannel(schedulerChannel)}
           >
             <div className="agent-avatar">S</div>
             <div className="agent-info">
               <span className="agent-name">{t("Scheduler")}</span>
               <span className="agent-meta-line">
-                {schedulerRunning ? t("MONITORING THE SITUATION") : t("IDLE")}
+                {t(schedulerRunning ? "MONITORING THE SITUATION" : inactiveLabel)}
               </span>
             </div>
-            <div className={`status-dot ${wsStatus === "connected" ? "active" : "idle"}`} />
+            <div className={`status-dot ${schedulerRunning ? "active" : "idle"}`} />
           </button>
         </li>
       </ul>
@@ -230,7 +214,8 @@ export function Sidebar() {
       <div className="agent-tree">
         {visibleOrders.length === 0 && (
           <div className="orders-empty">
-            {t("No orders yet. The scheduler will create orders once it reads your backlog.")}
+            {t("Empty queue")}
+            <Link to="/connect">+ {t("Create order")}</Link>
           </div>
         )}
         {visibleOrders.map((order) => {
@@ -287,13 +272,16 @@ export function Sidebar() {
                     ? { type: "agent", sessionId: stageSessionID }
                     : null;
                   const info = stageStatusIcon[stage.status] || stageStatusIcon.pending;
-                  const stageBaseLabel = stage.task_key || stage.skill || t("Stage");
+                  const stageBaseLabel = t(stage.task_key || stage.skill || "Stage");
+                  const stageKey = stageNodeKey(order.id, i);
                   const stageLabel = `${stageBaseLabel} ${i + 1}`;
 
                   return (
                     <button
                       type="button"
-                      key={stageNodeKey(order.id, i)}
+                      key={stageKey}
+                      aria-label={`${stageLabel} · ${t(stage.status)}`}
+                      title={t(stage.status)}
                       className={`tree-stage ${info.cls} ${agentChannel ? "stage-clickable" : ""}`}
                       onClick={(event) => {
                         event.stopPropagation();
@@ -304,7 +292,9 @@ export function Sidebar() {
                       disabled={!agentChannel}
                       style={{ cursor: agentChannel ? "pointer" : "default" }}
                     >
-                      <span className="tree-icon">{info.icon}</span>
+                      <span className="tree-icon" aria-hidden="true">
+                        {info.icon}
+                      </span>
                       <OverflowTooltip className="tree-stage-label" text={stageLabel} />
                     </button>
                   );

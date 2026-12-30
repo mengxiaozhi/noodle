@@ -112,17 +112,7 @@ export function VirtualizedFeed({ items, emptyMessage, tail }: VirtualizedFeedPr
       <div ref={scrollRef} className="feed-content" onScroll={handleScroll}>
         <div ref={contentRef}>
           {items.length === 0 ? (
-            <div
-              style={{
-                textAlign: "center",
-                paddingTop: 40,
-                color: "var(--color-text-tertiary)",
-                fontFamily: "var(--font-mono)",
-                fontSize: 13,
-              }}
-            >
-              {emptyMessage ?? t("No events yet.")}
-            </div>
+            <div className="feed-empty">{emptyMessage ?? t("No events yet.")}</div>
           ) : (
             <div data-virtualized style={{ height: totalSize, position: "relative" }}>
               {virtualItems.map((virtualRow) => {
@@ -148,7 +138,7 @@ export function VirtualizedFeed({ items, emptyMessage, tail }: VirtualizedFeedPr
           )}
           {tail}
           {/* Bottom spacer so content doesn't clip under input area */}
-          <div style={{ height: 128, flexShrink: 0 }} />
+          {items.length > 0 && <div style={{ height: 128, flexShrink: 0 }} />}
         </div>
       </div>
 

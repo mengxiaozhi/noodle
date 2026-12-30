@@ -104,6 +104,7 @@ describe("Sidebar", () => {
     expect(screen.getByText("execute 2")).toBeInTheDocument();
     expect(screen.getByText("execute 3")).toBeInTheDocument();
     expect(screen.getByText("execute 4")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "execute 4 · pending" })).toBeDisabled();
   });
 
   it("shows schedule bootstrap order in sidebar during bootstrap session", () => {

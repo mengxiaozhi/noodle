@@ -36,6 +36,9 @@ export function FeedKeyboardHandler() {
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (e.isComposing || document.querySelector("dialog[open]")) {
+        return;
+      }
       const tag = (e.target as HTMLElement).tagName;
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 

@@ -14,7 +14,7 @@ function ReviewReport({ review }: { review: PendingReviewItem }) {
         <div className="feed-title">
           {t("Quality Review:")}{" "}
           <span className="review-session-name">{review.session_id || review.order_id}</span>
-          {review.task_key && <span className="feed-badge badge-task">{review.task_key}</span>}
+          {review.task_key && <span className="feed-badge badge-task">{t(review.task_key)}</span>}
         </div>
         {review.reason && (
           <span
@@ -182,7 +182,7 @@ export function ReviewList() {
 
   if (reviews.length === 0) {
     return (
-      <div className="grid grid-cols-[1fr_300px] h-full overflow-hidden">
+      <div className="review-layout grid grid-cols-[1fr_300px] h-full overflow-hidden">
         <EmptyReviews />
       </div>
     );
@@ -192,14 +192,14 @@ export function ReviewList() {
   const review = reviews[activeIdx];
   if (!review) {
     return (
-      <div className="grid grid-cols-[1fr_300px] h-full overflow-hidden">
+      <div className="review-layout grid grid-cols-[1fr_300px] h-full overflow-hidden">
         <EmptyReviews />
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-[1fr_300px] h-full overflow-hidden">
+    <div className="review-layout grid grid-cols-[1fr_300px] h-full overflow-hidden">
       {reviews.length > 1 && (
         <div className="review-tab-bar" role="tablist">
           {reviews.map((r, i) => (

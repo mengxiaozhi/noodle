@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextPanel } from "./ContextPanel";
-import { buildSession, buildSnapshot } from "../test-utils";
+import { buildSession, buildSnapshot, buildOrder, buildStage } from "../test-utils";
 
 let mockSnapshot = buildSnapshot();
 let mockActiveChannel: { type: "scheduler" } | { type: "agent"; sessionId: string } = {
@@ -34,4 +34,15 @@ describe("ContextPanel", () => {
     expect(screen.getByText("Worktree")).toBeInTheDocument();
     expect(screen.getByText("wt-actor-1")).toBeInTheDocument();
   });
+});
+
+it("does not count the internal schedule order as a task when paused", () => {
+  mockActiveChannel = { type: "scheduler" };
+  mockSnapshot = buildSnapshot({
+    loop_state: "paused",
+    orders: [buildOrder({ id: "schedule", stages: [buildStage({ task_key: "schedule" })] })],
+  });
+  render(<ContextPanel />);
+  expect(screen.getByText("Orders").parentElement).toHaveTextContent("Orders0");
+  expect(screen.queryByText("Pipeline")).not.toBeInTheDocument();
 });

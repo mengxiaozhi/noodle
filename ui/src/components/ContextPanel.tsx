@@ -1,3 +1,4 @@
+import { orderVisibility } from "./order-visibility";
 import { useT } from "~/i18n";
 import {
   useActiveChannel,
@@ -38,6 +39,7 @@ function findOrderForSession(sessionId: string, snapshot: Snapshot): Order | und
 
 function SystemFooter({ snapshot }: { snapshot: Snapshot }) {
   const t = useT();
+  const { visibleOrders } = orderVisibility(snapshot);
   return (
     <div className="context-footer">
       <div className="context-footer-grid">
@@ -51,7 +53,7 @@ function SystemFooter({ snapshot }: { snapshot: Snapshot }) {
         </div>
         <div>
           <div className="context-footer-label">{t("Orders")}</div>
-          <div className="context-footer-value">{snapshot.orders.length}</div>
+          <div className="context-footer-value">{visibleOrders.length}</div>
         </div>
         <div>
           <div className="context-footer-label">{t("Cost")}</div>
@@ -64,9 +66,10 @@ function SystemFooter({ snapshot }: { snapshot: Snapshot }) {
 
 function SchedulerContext({ snapshot }: { snapshot: Snapshot }) {
   const t = useT();
+  const { visibleOrders } = orderVisibility(snapshot);
   const warningCount = snapshot.warnings?.length ?? 0;
   const warningsWithKeys = keyByOccurrence(snapshot.warnings ?? []);
-  const completedOrders = snapshot.orders.filter((o) => o.status === "completed").length;
+  const completedOrders = visibleOrders.filter((o) => o.status === "completed").length;
 
   return (
     <>
@@ -75,7 +78,7 @@ function SchedulerContext({ snapshot }: { snapshot: Snapshot }) {
       <div className="metric-grid">
         <MetricCard label={t("Loop")} value={t(snapshot.loop_state)} />
         <MetricCard label={t("Active")} value={String(snapshot.active.length)} />
-        <MetricCard label={t("Orders")} value={String(snapshot.orders.length)} />
+        <MetricCard label={t("Orders")} value={String(visibleOrders.length)} />
         <MetricCard label={t("Cost")} value={formatCost(snapshot.total_cost_usd)} />
       </div>
 
@@ -96,20 +99,20 @@ function SchedulerContext({ snapshot }: { snapshot: Snapshot }) {
         </>
       )}
 
-      {snapshot.orders.length > 0 && (
+      {visibleOrders.length > 0 && (
         <>
           <div className="ctx-section-label">{t("Pipeline")}</div>
           <div className="ctx-progress">
             <div className="ctx-progress-label">
               <span>
-                {completedOrders}/{snapshot.orders.length} {t("orders")}
+                {completedOrders}/{visibleOrders.length} {t("orders")}
               </span>
             </div>
             <div className="ctx-progress-bar">
               <div
                 className="ctx-progress-fill"
                 style={{
-                  width: `${snapshot.orders.length > 0 ? (completedOrders / snapshot.orders.length) * 100 : 0}%`,
+                  width: `${visibleOrders.length > 0 ? (completedOrders / visibleOrders.length) * 100 : 0}%`,
                   background: "var(--color-green)",
                 }}
               />
@@ -273,7 +276,7 @@ export function ContextPanel() {
   return (
     <aside className="context-panel">
       <div style={{ flex: 1, overflowY: "auto" }}>{content}</div>
-      <SystemFooter snapshot={snapshot} />
+      {activeChannel.type !== "scheduler" && <SystemFooter snapshot={snapshot} />}
     </aside>
   );
 }
