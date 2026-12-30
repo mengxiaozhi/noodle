@@ -100,6 +100,8 @@ export interface ConfigDefaults {
   model: string;
   mode: string;
   task_types: string[];
+  cli_available: Record<"codex" | "claude", boolean>;
+  runtime: string;
 }
 
 export type ChannelId = { type: "scheduler" } | { type: "agent"; sessionId: string };

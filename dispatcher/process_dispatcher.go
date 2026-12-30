@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/poteto/noodle/event"
@@ -232,6 +233,12 @@ func (d *ProcessDispatcher) buildCmd(req DispatchRequest, systemPrompt string) (
 	switch provider {
 	case "codex":
 		args := codexBaseArgs(req)
+		// An explicit local sandbox policy takes precedence over the default.
+		if slices.ContainsFunc(extraArgs, func(arg string) bool {
+			return arg == "--sandbox" || arg == "-s" || strings.HasPrefix(arg, "--sandbox=")
+		}) {
+			args = slices.DeleteFunc(args, func(arg string) bool { return arg == "--dangerously-bypass-approvals-and-sandbox" })
+		}
 		args = append(args, extraArgs...)
 		return exec.Command(binary, args...), nil
 
@@ -259,9 +266,14 @@ func (d *ProcessDispatcher) buildCustomRuntimeCmd(req DispatchRequest, runtimeCm
 }
 
 func (d *ProcessDispatcher) resolveAgentBinary(provider string) string {
+	return ResolveAgentBinary(provider, d.providerConfigs.Codex.Path, d.providerConfigs.Claude.Path)
+}
+
+// ResolveAgentBinary shares process dispatch's lookup order with the UI.
+func ResolveAgentBinary(provider, codexDir, claudeDir string) string {
 	switch stringx.Normalize(provider) {
 	case "codex":
-		if path := strings.TrimSpace(d.providerConfigs.Codex.Path); path != "" {
+		if path := strings.TrimSpace(codexDir); path != "" {
 			candidate := filepath.Join(filex.ExpandHome(path), "codex")
 			if _, err := os.Stat(candidate); err == nil {
 				return candidate
@@ -269,7 +281,7 @@ func (d *ProcessDispatcher) resolveAgentBinary(provider string) string {
 		}
 		return "codex"
 	default:
-		if path := strings.TrimSpace(d.providerConfigs.Claude.Path); path != "" {
+		if path := strings.TrimSpace(claudeDir); path != "" {
 			candidate := filepath.Join(filex.ExpandHome(path), "claude")
 			if _, err := os.Stat(candidate); err == nil {
 				return candidate

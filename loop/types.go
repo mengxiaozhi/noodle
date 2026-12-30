@@ -150,6 +150,7 @@ type Monitor interface {
 }
 
 type Dependencies struct {
+	StartPaused    bool
 	Runtimes       map[string]loopruntime.Runtime
 	Worktree       WorktreeManager
 	Adapter        AdapterRunner
@@ -206,10 +207,10 @@ type Loop struct {
 	lastStatus statusfile.Status
 
 	// V2 canonical state — event-sourced pipeline.
-	canonical    state.State
+	canonical       state.State
 	canonicalLoaded bool
-	effectLedger *reducer.EffectLedger
-	eventCounter atomic.Uint64
+	effectLedger    *reducer.EffectLedger
+	eventCounter    atomic.Uint64
 
 	reconciledFailures []reconciledFailure
 	lastMiseWarnings   []string

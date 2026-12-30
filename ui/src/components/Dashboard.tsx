@@ -119,7 +119,7 @@ export function Dashboard() {
         <div className="feed-title">{t("Dashboard")}</div>
         <button
           type="button"
-          onClick={() => navigate({ to: "/" })}
+          onClick={() => navigate({ to: "/connect" })}
           className="feed-action-btn"
           style={{
             background: "var(--color-accent)",

@@ -124,6 +124,9 @@ func New(projectDir, noodleBin string, cfg config.Config, deps Dependencies) *Lo
 		Mode:   state.RunMode(cfg.Mode),
 	}
 	loop.effectLedger = reducer.NewEffectLedger()
+	if deps.StartPaused {
+		loop.state = StatePaused
+	}
 	loop.publishState()
 	return loop
 }

@@ -41,7 +41,8 @@ var openBrowserFunc = openBrowser
 var launchBrowserCommandFunc = launchBrowserCommand
 
 type startOptions struct {
-	once bool
+	once   bool
+	paused bool
 }
 
 func newStartCmd(app *App) *cobra.Command {
@@ -55,6 +56,7 @@ func newStartCmd(app *App) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&opts.once, "once", false, "Run one scheduling cycle and exit")
+	cmd.Flags().BoolVar(&opts.paused, "paused", false, "Open the workspace without scheduling new work until resumed")
 	return cmd
 }
 
@@ -91,8 +93,9 @@ func runStart(ctx context.Context, app *App, opts startOptions) error {
 	apiLogger := newAPILogger(os.Stderr)
 
 	runtimeLoop := newStartRuntimeLoop(cwd, noodleBin, app.Config, loop.Dependencies{
-		EventSink: broker,
-		Logger:    slog.New(apiLogger),
+		StartPaused: opts.paused,
+		EventSink:   broker,
+		Logger:      slog.New(apiLogger),
 	})
 	startServer := shouldStartServer(app.Config.Server)
 

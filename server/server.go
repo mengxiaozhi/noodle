@@ -9,11 +9,13 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/poteto/noodle/config"
+	"github.com/poteto/noodle/dispatcher"
 	"github.com/poteto/noodle/internal/snapshot"
 	"github.com/poteto/noodle/internal/stringx"
 	"github.com/poteto/noodle/loop"
@@ -280,11 +282,19 @@ func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
 		names[i] = t.Name
 	}
 
+	available := make(map[string]bool)
+	for _, provider := range []string{"codex", "claude"} {
+		binary := dispatcher.ResolveAgentBinary(provider, s.config.Agents.Codex.Path, s.config.Agents.Claude.Path)
+		_, err := exec.LookPath(binary)
+		available[provider] = err == nil
+	}
 	resp := map[string]any{
-		"provider":   s.config.Routing.Defaults.Provider,
-		"model":      s.config.Routing.Defaults.Model,
-		"mode":       s.config.Mode,
-		"task_types": names,
+		"cli_available": available,
+		"runtime":       s.config.Runtime.Default,
+		"provider":      s.config.Routing.Defaults.Provider,
+		"model":         s.config.Routing.Defaults.Model,
+		"mode":          s.config.Mode,
+		"task_types":    names,
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

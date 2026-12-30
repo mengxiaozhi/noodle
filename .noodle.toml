@@ -7,6 +7,9 @@ model = "gpt-6-sol"
 [concurrency]
 max_concurrency = 1
 
+[agents.codex]
+args = ["--sandbox", "workspace-write"]
+
 [skills]
 paths = [".agents/skills"]
 

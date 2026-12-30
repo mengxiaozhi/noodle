@@ -1,0 +1,170 @@
+.connections {
+  overflow: auto;
+  background: var(--color-bg-feed);
+}
+.connections > p {
+  margin: 24px;
+}
+.connections .feed-action-btn,
+.order-form button,
+.order-form [role="status"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.order-form {
+  width: min(700px, 100% - 40px);
+  margin: clamp(20px, 5vh, 60px) auto;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.order-form h2 {
+  font-size: 26px;
+  font-weight: 650;
+}
+.order-form p {
+  color: var(--color-text-secondary);
+  margin: 6px 0 14px;
+}
+.order-form p[role="alert"],
+.connections > [role="alert"] {
+  color: var(--color-red);
+}
+.order-form fieldset {
+  min-width: 0;
+  margin: 26px 0 16px;
+}
+.order-form legend,
+.order-form label {
+  display: block;
+  font-weight: 600;
+}
+.order-fields,
+.provider-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 8px 0 18px;
+}
+.provider-options label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 15px;
+  border: 1px solid var(--color-border-active);
+  background: var(--color-bg-surface);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.provider-options .chosen {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+.provider-options input {
+  accent-color: var(--color-accent);
+  grid-row: 1/3;
+  width: 16px;
+  height: 16px;
+}
+.provider-options strong {
+  font-size: 16px;
+}
+.provider-options small {
+  font-weight: 500;
+  color: var(--color-accent);
+}
+.provider-options span {
+  grid-column: 2/-1;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.provider-options .detected,
+.order-form [role="status"] {
+  color: var(--color-green);
+}
+.login-command,
+.order-fields input,
+.order-fields select,
+.order-form textarea {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--color-border-active);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-weight: 400;
+  border-radius: 9px;
+  padding: 11px 14px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.order-form textarea {
+  resize: vertical;
+}
+.login-command {
+  margin: 0 0 24px;
+  flex-wrap: wrap;
+}
+.login-command button {
+  margin-left: auto;
+  color: var(--color-accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+.order-form .permission-note {
+  color: var(--color-yellow);
+}
+.order-form footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.order-form footer a:hover {
+  text-decoration: underline;
+}
+.order-form [role="status"] {
+  margin-right: auto;
+}
+.primary-action {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: #171407;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.primary-action:hover {
+  filter: brightness(1.08);
+}
+.primary-action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 640px) {
+  .provider-options,
+  .order-fields {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .provider-options label {
+    padding: 10px 12px;
+  }
+  .order-fields input,
+  .order-fields select,
+  .order-form textarea {
+    font-size: 16px;
+  }
+  .login-command {
+    font-size: 13px;
+  }
+}
