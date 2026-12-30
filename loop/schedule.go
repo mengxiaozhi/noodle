@@ -264,8 +264,8 @@ func (l *Loop) spawnBootstrapIfNeeded(ctx context.Context, order Order) error {
 		cookIdentity: cookIdentity{
 			orderID: order.ID,
 			stage: Stage{
-				TaskKey: scheduleOrderID,
-				Skill:   "bootstrap",
+				TaskKey:  scheduleOrderID,
+				Skill:    "bootstrap",
 				Provider: provider,
 				Model:    model,
 				Runtime:  "process",
@@ -361,16 +361,20 @@ func buildOrderTaskTypesPrompt(taskTypes []TaskType) string {
 }
 
 func (l *Loop) rescheduleForChefPrompt(prompt string) error {
-	next := OrdersFile{
-		Orders: []Order{
-			scheduleOrder(l.config, prompt),
-		},
-	}
+	next := scheduleOrder(l.config, prompt)
 	return l.mutateOrdersState(func(orders *OrdersFile) (bool, error) {
-		if reflect.DeepEqual(*orders, next) {
-			return false, nil
+		// Steering only replaces the scheduler entry. Keep queued and active work.
+		for i, order := range orders.Orders {
+			if !isScheduleOrder(order) {
+				continue
+			}
+			if reflect.DeepEqual(order, next) {
+				return false, nil
+			}
+			orders.Orders[i] = next
+			return true, nil
 		}
-		*orders = next
+		prependOrder(orders, next)
 		return true, nil
 	})
 }

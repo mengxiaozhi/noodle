@@ -470,3 +470,22 @@ func (c *serializedController) SendMessage(ctx context.Context, prompt string) e
 	c.lastSentMessage = prompt
 	return c.sendMessageErr
 }
+
+func TestSchedulerPromptKeepsManualOrder(t *testing.T) {
+	l := newSteerTestLoop(t, newMockRuntime())
+	if err := l.controlEnqueue(ControlCommand{OrderID: "manual-task", TaskKey: "execute", Provider: "codex", Model: "custom", Prompt: "Make the input accessible"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, prompt := range []string{"first request", "updated request"} {
+		if err := l.steer(ScheduleTaskKey(), prompt); err != nil {
+			t.Fatal(err)
+		}
+		orders, err := readOrders(filepath.Join(l.runtimeDir, "orders.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(orders.Orders) != 2 || orders.Orders[0].Rationale != "Chef steer: "+prompt || orders.Orders[1].ID != "manual-task" || orders.Orders[1].Stages[0].Model != "custom" {
+			t.Fatalf("unexpected orders after steering: %+v", orders)
+		}
+	}
+}
