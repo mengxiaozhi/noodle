@@ -6,7 +6,6 @@ import { Dashboard } from "./Dashboard";
 import type { Snapshot } from "~/client";
 
 let mockSnapshot: Snapshot = buildSnapshot();
-const mockNavigate = vi.fn();
 
 vi.mock("~/client", async () => {
   const actual = await vi.importActual("~/client");
@@ -17,10 +16,21 @@ vi.mock("~/client", async () => {
 });
 
 vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => mockNavigate,
   createFileRoute: () => () => ({}),
-  Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
-    <a href={to}>{children}</a>
+  Link: ({
+    to,
+    params,
+    search,
+    children,
+  }: {
+    to: string;
+    params?: { id: string };
+    search?: { order: string };
+    children: React.ReactNode;
+  }) => (
+    <a href={to.replace("$id", params?.id ?? "") + (search ? "?order=" + search.order : "")}>
+      {children}
+    </a>
   ),
 }));
 
@@ -29,36 +39,33 @@ function setSnapshot(overrides: Partial<Snapshot>) {
 }
 
 describe("Dashboard", () => {
-  it("clicking an active session row navigates to actor route", async () => {
-    const user = userEvent.setup();
+  it("clicking an active session row navigates to actor route", () => {
     setSnapshot({
       active: [buildSession({ id: "s1", status: "running", title: "Active Session" })],
       recent: [],
     });
-    mockNavigate.mockReset();
 
     render(<Dashboard />);
-    await user.click(screen.getByText("s1"));
-
-    expect(mockNavigate).toHaveBeenCalledWith({ to: "/actor/$id", params: { id: "s1" } });
+    expect(screen.getByRole("link", { name: "Active Session" })).toHaveAttribute(
+      "href",
+      "/actor/s1",
+    );
   });
 
-  it("clicking a completed session without a review opens its history", async () => {
-    const user = userEvent.setup();
+  it("clicking a completed session without a review opens its history", () => {
     setSnapshot({
       active: [],
       recent: [buildSession({ id: "s2", status: "completed", title: "Completed Session" })],
     });
-    mockNavigate.mockReset();
 
     render(<Dashboard />);
-    await user.click(screen.getByText("s2"));
-
-    expect(mockNavigate).toHaveBeenCalledWith({ to: "/actor/$id", params: { id: "s2" } });
+    expect(screen.getByRole("link", { name: "Completed Session" })).toHaveAttribute(
+      "href",
+      "/actor/s2",
+    );
   });
 
-  it("clicking a pending-review session row navigates to review route", async () => {
-    const user = userEvent.setup();
+  it("clicking a pending-review session row navigates to review route", () => {
     setSnapshot({
       active: [buildSession({ id: "s3", status: "running", title: "Needs Review Session" })],
       recent: [],
@@ -73,12 +80,51 @@ describe("Dashboard", () => {
       ],
       pending_review_count: 1,
     });
-    mockNavigate.mockReset();
 
     render(<Dashboard />);
-    await user.click(screen.getByText("s3"));
+    expect(screen.getByRole("link", { name: "Needs Review Session" })).toHaveAttribute(
+      "href",
+      "/reviews?order=order-1",
+    );
+  });
 
-    expect(mockNavigate).toHaveBeenCalledWith({ to: "/reviews", search: { order: "order-1" } });
+  it("filters failures independently of completions and resets an empty search", async () => {
+    const user = userEvent.setup();
+    setSnapshot({
+      active: [],
+      recent: [
+        buildSession({ id: "bad", status: "failed", model: "Codex" }),
+        buildSession({ id: "ok", status: "completed" }),
+      ],
+    });
+    render(<Dashboard />);
+    expect(screen.getByRole("button", { name: /COMPLETED/ })).toHaveTextContent("1");
+    await user.click(screen.getByRole("button", { name: /FAILED/ }));
+    expect(screen.queryByText("ok")).not.toBeInTheDocument();
+    await user.type(screen.getByRole("searchbox"), "codex");
+    expect(screen.getByText("bad", { selector: ".session-id" })).toBeInTheDocument();
+    await user.type(screen.getByRole("searchbox"), "z");
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(screen.getAllByTestId("status-badge")).toHaveLength(2);
+  });
+
+  it("does not invent unavailable fields for historical sessions", () => {
+    setSnapshot({
+      active: [],
+      recent: [
+        buildSession({
+          id: "old",
+          task_key: "schedule",
+          status: "completed",
+          model: "",
+          duration_seconds: 0,
+          total_cost_usd: 0,
+        }),
+      ],
+    });
+    render(<Dashboard />);
+    expect(screen.getAllByText("—")).toHaveLength(4);
+    expect(screen.queryByText("local")).not.toBeInTheDocument();
   });
 
   it("renders stats bar with correct totals", () => {
@@ -175,7 +221,7 @@ describe("Dashboard", () => {
     expect(rows[2]).toHaveTextContent("b-second");
 
     // Click ID header to flip to descending
-    const idHeader = screen.getByText("ID");
+    const idHeader = screen.getByRole("button", { name: "ID" });
     await user.click(idHeader);
 
     const rowsAfter = screen.getAllByRole("row");

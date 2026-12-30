@@ -3,6 +3,7 @@
 @import "./noodle.css";
 @import "./connections.css";
 @import "./workspace.css";
+@import "./dashboard.css";
 
 @theme {
   --color-bg-depth: #131417;

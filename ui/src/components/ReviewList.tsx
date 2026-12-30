@@ -58,7 +58,9 @@ function ReviewActions({ review }: { review: PendingReviewItem }) {
       setShowFeedback(true);
       return;
     }
-    if (!feedback.trim() || isPending) return;
+    if (!feedback.trim() || isPending) {
+      return;
+    }
     setFailed(false);
     send(
       { action: "request-changes", order_id: review.order_id, prompt: feedback.trim() },

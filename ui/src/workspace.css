@@ -265,28 +265,6 @@
   color: var(--color-red);
   padding: 8px 16px;
 }
-.dashboard {
-  min-width: 0;
-  overflow: hidden;
-}
-.dashboard-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.dashboard-stats > div {
-  border-radius: 10px;
-}
-.dashboard-stats > div > div:last-child {
-  font: 12px var(--font-body);
-  letter-spacing: 0.3px;
-}
-.dashboard th button {
-  cursor: pointer;
-  white-space: nowrap;
-}
-.dashboard td {
-  overflow-wrap: anywhere;
-}
 .mobile-bar,
 .mobile-panel:not([open]) {
   display: none;
@@ -390,32 +368,6 @@
   .welcome > svg {
     width: 86px;
   }
-  .dashboard-stats {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 12px;
-  }
-  .session-grid {
-    padding: 12px;
-  }
-  .session-grid table {
-    min-width: 660px;
-  }
-  .session-grid table:has(td[colspan]) {
-    min-width: 0;
-  }
-  .session-grid table:has(td[colspan]) thead {
-    display: none;
-  }
-  .session-grid td[colspan] {
-    line-height: 1.85;
-    font-family: var(--font-body);
-  }
-  .session-grid td[colspan] a {
-    display: inline-block;
-    padding: 10px;
-  }
-
   .review-layout,
   .review-layout:has(.review-tab-bar) {
     display: flex;
