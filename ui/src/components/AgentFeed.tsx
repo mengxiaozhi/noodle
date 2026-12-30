@@ -159,7 +159,7 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
         tail={isSessionThinking ? <StreamingDelta sessionId={sessionId} /> : undefined}
       />
 
-      {pendingReview && <ReviewBanner review={pendingReview} />}
+      {pendingReview && <ReviewBanner key={pendingReview.order_id} review={pendingReview} />}
 
       <div className="input-area">
         <div className="input-label">
