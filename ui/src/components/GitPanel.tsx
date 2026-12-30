@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import {
@@ -84,7 +85,8 @@ function Patch({ diff }: { diff: string }) {
   return (
     <pre className="studio-patch">
       {lines.map((text, i) => (
-        <span key={`${i}:${text}`} data-mark={text.charAt(0)}>
+        // oxlint-disable-next-line react/no-array-index-key -- Immutable lines may repeat within a patch.
+        <span key={i} data-mark={text.charAt(0)}>
           {text}
           {"\n"}
         </span>
@@ -130,6 +132,11 @@ function ChangePreview({
           <strong>{path}</strong>
         </div>
         <div className="studio-actions">
+          {data && (
+            <Link to="/ide" search={{ path }}>
+              {t("Open in IDE")}
+            </Link>
+          )}
           <button
             className="studio-primary"
             type="button"

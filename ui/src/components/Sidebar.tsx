@@ -5,6 +5,7 @@ import { useActiveChannel, useSuspenseSnapshot, useWSStatus, formatCost } from "
 import type { ChannelId, StageStatus } from "~/client";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  CodeXml,
   GitBranch,
   Cable,
   LayoutGrid,
@@ -185,6 +186,12 @@ export function Sidebar() {
           label={t("Source control")}
           active={pathname === "/git"}
           icon={<GitBranch className="nav-icon" size={16} />}
+        />
+        <NavLink
+          to="/ide"
+          label={t("Built-in IDE")}
+          active={pathname === "/ide"}
+          icon={<CodeXml className="nav-icon" size={16} />}
         />
         <NavLink
           to="/connect"

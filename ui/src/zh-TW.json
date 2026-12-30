@@ -230,5 +230,22 @@
   "Binary files cannot be previewed.": "無法預覽二進位檔案。",
   "This file or result exceeds the 1 MB limit.": "檔案或結果超過 1 MB 上限。",
   "Open the local app to use project tools.": "請從本機工作台開啟專案工具。",
-  "Project unavailable. Check the folder and try again.": "無法讀取專案，請確認資料夾後重試。"
+  "Project unavailable. Check the folder and try again.": "無法讀取專案，請確認資料夾後重試。",
+  "Built-in IDE": "內建 IDE",
+  "Open in IDE": "用 IDE 開啟",
+  "Discard unsaved changes?": "尚有未儲存的修改，確定要捨棄嗎？",
+  "Unsaved": "未儲存",
+  "Saved": "已儲存",
+  "Save": "儲存",
+  "Saving…": "儲存中…",
+  "Find in file": "在檔案中搜尋",
+  "Plain text": "純文字",
+  "Line": "行",
+  "Column": "欄",
+  "Project files": "專案檔案",
+  "Refresh files": "重新整理檔案",
+  "Find files": "搜尋檔案",
+  "Select a file to edit": "選取檔案開始編輯",
+  "Search": "搜尋",
+  "Discard changes": "捨棄修改"
 }

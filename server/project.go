@@ -33,6 +33,22 @@ func projectHandler(dir string, other http.Handler) http.Handler {
 		}
 		projectResult(w, true, p.Change(r.Context(), s))
 	})
+	api.HandleFunc("GET /api/project/files", func(w http.ResponseWriter, r *http.Request) {
+		v, err := p.Files(r.Context())
+		projectResult(w, v, err)
+	})
+	api.HandleFunc("GET /api/project/file", func(w http.ResponseWriter, r *http.Request) {
+		v, err := p.Read(r.Context(), r.URL.Query().Get("path"))
+		projectResult(w, v, err)
+	})
+	api.HandleFunc("POST /api/project/file", func(w http.ResponseWriter, r *http.Request) {
+		var d project.Document
+		if !decodeProject(w, r, &d) {
+			return
+		}
+		v, err := p.Save(r.Context(), d)
+		projectResult(w, v, err)
+	})
 	outer := http.NewServeMux()
 	outer.Handle("/", other)
 	outer.HandleFunc("/api/project/", func(w http.ResponseWriter, r *http.Request) {
