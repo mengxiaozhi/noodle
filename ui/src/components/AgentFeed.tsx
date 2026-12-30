@@ -1,3 +1,4 @@
+import { useT } from "~/i18n";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSuspenseSnapshot, useSessionEvents, useSendControl, formatCost } from "~/client";
 import type { Session } from "~/client";
@@ -26,6 +27,7 @@ function AgentHeader({
   onStopAll: () => void;
   isPending: boolean;
 }) {
+  const t = useT();
   const color = statusColor(session.status);
   return (
     <header className="feed-header">
@@ -34,7 +36,7 @@ function AgentHeader({
         {session.task_key && <span className="feed-badge badge-task">{session.task_key}</span>}
         <span className="feed-badge">{session.model}</span>
         <span className="feed-badge" style={{ color, borderColor: color }}>
-          {session.status}
+          {t(session.status)}
         </span>
       </div>
       <div className="feed-actions">
@@ -53,7 +55,7 @@ function AgentHeader({
           onClick={onStopAll}
           disabled={isPending}
         >
-          Stop All
+          {t("Stop All")}
         </button>
       </div>
     </header>
@@ -61,6 +63,7 @@ function AgentHeader({
 }
 
 export function AgentFeed({ sessionId }: { sessionId: string }) {
+  const t = useT();
   const { data: snapshot } = useSuspenseSnapshot();
   const initialEvents = snapshot.events_by_session[sessionId];
   const { data: events = [] } = useSessionEvents(sessionId, initialEvents);
@@ -98,7 +101,12 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (
+      e.key === "Enter" &&
+      !e.nativeEvent.isComposing &&
+      e.nativeEvent.keyCode !== 229 &&
+      !e.shiftKey
+    ) {
       e.preventDefault();
       handleSubmit();
     }
@@ -133,7 +141,7 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
             fontSize: 14,
           }}
         >
-          Session not found
+          {t("Session not found")}
         </span>
       </div>
     );
@@ -156,15 +164,15 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
         <div className="input-label">
           {isSessionThinking ? (
             <>
-              <span className="thinking-dots" role="status" aria-label="Agent is thinking">
+              <span className="thinking-dots" role="status" aria-label={t("Agent is thinking")}>
                 <span className="thinking-dot" />
                 <span className="thinking-dot" />
                 <span className="thinking-dot" />
               </span>
-              Thinking…
+              {t("Thinking…")}
             </>
           ) : (
-            "Steer this agent..."
+            t("Steer this agent...")
           )}
         </div>
         <div className="input-row">
@@ -177,15 +185,15 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
                 resizeTextarea();
               }}
               onKeyDown={handleKeyDown}
-              placeholder="Enter instructions or critique..."
+              placeholder={t("Enter instructions or critique...")}
               rows={1}
-              aria-label="Agent instructions"
+              aria-label={t("Agent instructions")}
             />
             <div className="input-hint">
               <kbd>Enter</kbd>
-              <span>send</span>
+              <span>{t("send")}</span>
               <kbd>Shift+Enter</kbd>
-              <span>newline</span>
+              <span>{t("newline")}</span>
             </div>
           </div>
           <div className="input-row-actions">
@@ -196,18 +204,18 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
                 onClick={handleStop}
                 disabled={isControlPending}
               >
-                {isControlPending ? "Stopping…" : "Stop"}
+                {isControlPending ? t("Stopping…") : t("Stop")}
               </button>
             )}
             {orderForSession && (
-              <Tooltip content="Marks this order as complete and notifies the scheduler">
+              <Tooltip content={t("Marks this order as complete and notifies the scheduler")}>
                 <button
                   type="button"
                   className="btn-complete"
                   onClick={handleForceComplete}
                   disabled={isControlPending}
                 >
-                  {isControlPending ? "Completing…" : "Mark Complete"}
+                  {isControlPending ? t("Completing…") : t("Mark Complete")}
                 </button>
               </Tooltip>
             )}
@@ -217,7 +225,7 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
               onClick={handleSubmit}
               disabled={isControlPending || !input.trim()}
             >
-              Send
+              {t("Send")}
             </button>
           </div>
         </div>

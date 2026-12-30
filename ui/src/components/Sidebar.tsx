@@ -1,3 +1,4 @@
+import { useT, LanguagePicker } from "~/i18n";
 import { useState } from "react";
 import { useActiveChannel, useSuspenseSnapshot, useWSStatus, formatCost } from "~/client";
 import type { ChannelId, StageStatus } from "~/client";
@@ -25,6 +26,7 @@ const stageStatusIcon: Record<StageStatus, { icon: React.ReactNode; cls: string 
 };
 
 function ConnectionDot() {
+  const t = useT();
   const status = useWSStatus();
   let cls = "idle";
   if (status === "connected") {
@@ -32,7 +34,13 @@ function ConnectionDot() {
   } else if (status === "connecting") {
     cls = "thinking";
   }
-  return <div className={`status-dot ${cls}`} role="status" aria-label={`Connection: ${status}`} />;
+  return (
+    <div
+      className={`status-dot ${cls}`}
+      role="status"
+      aria-label={`${t("Connection")}: ${t(status)}`}
+    />
+  );
 }
 
 function NavLink({
@@ -70,7 +78,7 @@ function channelEq(a: ChannelId, b: ChannelId): boolean {
 
 function statusLabel(status: ReturnType<typeof useWSStatus>): string {
   if (status === "connected") {
-    return "running";
+    return "connected";
   }
   if (status === "connecting") {
     return "connecting";
@@ -90,6 +98,7 @@ function isScheduleOnlyOrder(order: { stages: { task_key?: string }[] }): boolea
 }
 
 export function Sidebar() {
+  const t = useT();
   const { data: snapshot } = useSuspenseSnapshot();
   const { activeChannel } = useActiveChannel();
   const { pathname } = useLocation();
@@ -156,38 +165,38 @@ export function Sidebar() {
         <div className="logo-mark" />
         <span>NOODLE</span>
         <span className="header-status">
-          <ConnectionDot /> {currentStatusLabel}
+          <ConnectionDot /> {t(currentStatusLabel)}
         </span>
       </div>
 
-      <nav className="sidebar-nav" aria-label="Main navigation">
+      <nav className="sidebar-nav" aria-label={t("Main navigation")}>
         <NavLink
           to="/dashboard"
-          label="Dashboard"
+          label={t("Dashboard")}
           active={pathname === "/dashboard"}
           icon={<LayoutGrid className="nav-icon" size={16} strokeWidth={1.5} />}
         />
         <NavLink
           to="/"
-          label="Live Feed"
+          label={t("Live Feed")}
           active={isFeedRoute}
           icon={<User className="nav-icon" size={16} strokeWidth={1.5} />}
         />
         <NavLink
           to="/topology"
-          label="Topology"
+          label={t("Topology")}
           active={pathname === "/topology"}
           icon={<Network className="nav-icon" size={16} strokeWidth={1.5} />}
         />
         <NavLink
           to="/reviews"
-          label={`Reviews${snapshot.pending_review_count ? ` (${snapshot.pending_review_count})` : ""}`}
+          label={`${t("Reviews")}${snapshot.pending_review_count ? ` (${snapshot.pending_review_count})` : ""}`}
           active={pathname === "/reviews"}
           icon={<BadgeCheck className="nav-icon" size={16} strokeWidth={1.5} />}
         />
       </nav>
 
-      <div className="section-label">Agents</div>
+      <div className="section-label">{t("Agents")}</div>
       <ul className="agent-list">
         <li>
           <button
@@ -197,9 +206,9 @@ export function Sidebar() {
           >
             <div className="agent-avatar">S</div>
             <div className="agent-info">
-              <span className="agent-name">Scheduler</span>
+              <span className="agent-name">{t("Scheduler")}</span>
               <span className="agent-meta-line">
-                {schedulerRunning ? "MONITORING THE SITUATION" : "IDLE"}
+                {schedulerRunning ? t("MONITORING THE SITUATION") : t("IDLE")}
               </span>
             </div>
             <div className={`status-dot ${wsStatus === "connected" ? "active" : "idle"}`} />
@@ -208,13 +217,13 @@ export function Sidebar() {
       </ul>
 
       <div className="section-label">
-        Orders <span className="section-count">{visibleOrders.length}</span>
+        {t("Orders")} <span className="section-count">{visibleOrders.length}</span>
       </div>
 
       <div className="agent-tree">
         {visibleOrders.length === 0 && (
           <div className="orders-empty">
-            No orders yet. The scheduler will create orders once it reads your backlog.
+            {t("No orders yet. The scheduler will create orders once it reads your backlog.")}
           </div>
         )}
         {visibleOrders.map((order) => {
@@ -225,7 +234,7 @@ export function Sidebar() {
             order.id.toLowerCase().trim() === "schedule" &&
             isScheduleOnlyOrder(order);
           const orderLabel = isBootstrapScheduleOrder
-            ? "Bootstrapping schedule skill"
+            ? t("Bootstrapping schedule skill")
             : order.title || order.id;
           const orderActive = order.stages.some((s) => {
             let sessionID = s.session_id;
@@ -271,7 +280,7 @@ export function Sidebar() {
                     ? { type: "agent", sessionId: stageSessionID }
                     : null;
                   const info = stageStatusIcon[stage.status] || stageStatusIcon.pending;
-                  const stageBaseLabel = stage.task_key || stage.skill || "Stage";
+                  const stageBaseLabel = stage.task_key || stage.skill || t("Stage");
                   const stageLabel = `${stageBaseLabel} ${i + 1}`;
 
                   return (
@@ -299,8 +308,9 @@ export function Sidebar() {
         })}
       </div>
 
+      <LanguagePicker />
       <div className="sidebar-footer">
-        <span className="footer-label">Session Cost</span>
+        <span className="footer-label">{t("Session Cost")}</span>
         <span className="footer-value">{formatCost(snapshot.total_cost_usd)}</span>
       </div>
     </aside>

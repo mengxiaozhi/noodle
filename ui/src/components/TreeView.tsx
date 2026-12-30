@@ -1,3 +1,4 @@
+import { useT } from "~/i18n";
 import { useRef, useEffect, useCallback } from "react";
 import { Plus, Minus } from "lucide-react";
 import { easeCubicOut, hierarchy, select, tree, zoom as createZoom, zoomIdentity } from "d3";
@@ -48,12 +49,12 @@ function esc(s: string): string {
     .replaceAll('"', "&quot;");
 }
 
-function nodeHTML(data: TreeNodeData): string {
+function nodeHTML(data: TreeNodeData, t: ReturnType<typeof useT>): string {
   const isActive = data.status === "active" || data.status === "running";
   const borderColor = isActive ? "var(--color-accent)" : "#444";
   const dotColor = statusDotColors[data.status] ?? "var(--color-border-subtle)";
 
-  const statusLine = `<div class="tree-node-status">${esc(data.status)}</div>`;
+  const statusLine = `<div class="tree-node-status">${esc(t(data.status))}</div>`;
 
   let detail = "";
   if (data.currentAction) {
@@ -70,7 +71,7 @@ function nodeHTML(data: TreeNodeData): string {
   const cardClass = isActive ? "tree-node-card node-active" : "tree-node-card";
   const dotClass = isActive ? "tree-node-dot tree-node-dot-active" : "tree-node-dot";
 
-  return `<div xmlns="http://www.w3.org/1999/xhtml" class="${cardClass}" style="border-color:${borderColor}"><div class="tree-node-header"><span class="${dotClass}" style="background:${dotColor}"></span><span class="tree-node-name">${esc(data.name)}</span></div>${statusLine}${detail}${costLine}</div>`;
+  return `<div xmlns="http://www.w3.org/1999/xhtml" class="${cardClass}" style="border-color:${borderColor}"><div class="tree-node-header"><span class="${dotClass}" style="background:${dotColor}"></span><span class="tree-node-name">${esc(data.type === "scheduler" ? t("Scheduler") : data.name)}</span></div>${statusLine}${detail}${costLine}</div>`;
 }
 
 function nodeKey(d: HierarchyNode<TreeNodeData>): string {
@@ -103,6 +104,7 @@ function renderTree(
   svgEl: SVGSVGElement,
   snapshot: Snapshot,
   options: {
+    t: ReturnType<typeof useT>;
     zoomRef: React.MutableRefObject<ZoomBehavior<SVGSVGElement, unknown> | null>;
     onActorClick: (sessionId: string) => void;
   },
@@ -228,11 +230,12 @@ function renderTree(
     })
     .on("mouseleave", clearTreeTooltips)
     .each(function renderNode(this: SVGForeignObjectElement, d) {
-      this.innerHTML = nodeHTML(d.data);
+      this.innerHTML = nodeHTML(d.data, options.t);
     });
 }
 
 export function TreeView() {
+  const t = useT();
   const { data: snapshot } = useSuspenseSnapshot();
   const navigate = useNavigate();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -246,10 +249,10 @@ export function TreeView() {
 
   useEffect(() => {
     if (svgRef.current) {
-      renderTree(svgRef.current, snapshot, { zoomRef, onActorClick: handleActorClick });
+      renderTree(svgRef.current, snapshot, { t, zoomRef, onActorClick: handleActorClick });
     }
     return clearTreeTooltips;
-  }, [snapshot, handleActorClick]);
+  }, [snapshot, handleActorClick, t]);
 
   const handleZoomIn = useCallback(() => {
     if (svgRef.current && zoomRef.current) {
@@ -277,10 +280,10 @@ export function TreeView() {
     >
       <svg ref={svgRef} className="w-full h-full" style={{ display: "block" }} />
       <div className="tree-zoom-controls">
-        <button type="button" onClick={handleZoomIn}>
+        <button type="button" aria-label={t("Zoom in")} onClick={handleZoomIn}>
           <Plus size={14} />
         </button>
-        <button type="button" onClick={handleZoomOut}>
+        <button type="button" aria-label={t("Zoom out")} onClick={handleZoomOut}>
           <Minus size={14} />
         </button>
       </div>

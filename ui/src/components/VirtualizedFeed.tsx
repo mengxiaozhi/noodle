@@ -1,3 +1,4 @@
+import { useT } from "~/i18n";
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { EventLine } from "~/client";
@@ -42,6 +43,7 @@ interface VirtualizedFeedProps {
 }
 
 export function VirtualizedFeed({ items, emptyMessage, tail }: VirtualizedFeedProps) {
+  const t = useT();
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [autoScroll, setAutoScroll] = useState(true);
@@ -119,7 +121,7 @@ export function VirtualizedFeed({ items, emptyMessage, tail }: VirtualizedFeedPr
                 fontSize: 13,
               }}
             >
-              {emptyMessage ?? "No events yet."}
+              {emptyMessage ?? t("No events yet.")}
             </div>
           ) : (
             <div data-virtualized style={{ height: totalSize, position: "relative" }}>
@@ -163,7 +165,7 @@ export function VirtualizedFeed({ items, emptyMessage, tail }: VirtualizedFeedPr
             zIndex: 20,
           }}
         >
-          Scroll to bottom
+          {t("Scroll to bottom")}
         </button>
       )}
     </>

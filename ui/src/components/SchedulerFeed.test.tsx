@@ -1,5 +1,6 @@
+import { LanguagePicker, LanguageProvider } from "~/i18n";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SchedulerFeed } from "./SchedulerFeed";
 import { buildSession, buildSnapshot } from "../test-utils";
@@ -164,4 +165,24 @@ describe("SchedulerFeed", () => {
     expect(screen.getByText("Talk to the scheduler...")).toBeInTheDocument();
     expect(screen.queryByText("Thinking…")).not.toBeInTheDocument();
   });
+});
+
+it("keeps a Chinese draft across language changes and ignores IME Enter", async () => {
+  localStorage.removeItem("noodle.language");
+  render(
+    <LanguageProvider>
+      <LanguagePicker />
+      <SchedulerFeed />
+    </LanguageProvider>,
+  );
+  const input = screen.getByPlaceholderText("輸入指令或修改建議…");
+  fireEvent.change(input, { target: { value: "測試" } });
+  fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+  fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+  expect(mockSend).not.toHaveBeenCalled();
+  await userEvent.selectOptions(screen.getByRole("combobox"), "en");
+  expect(input).toHaveValue("測試");
+  expect(screen.getByText("Send")).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe("en");
+  expect(localStorage.getItem("noodle.language")).toBe("en");
 });
