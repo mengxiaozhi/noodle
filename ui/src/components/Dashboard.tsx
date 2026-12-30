@@ -39,10 +39,6 @@ function isCompletedStatus(status: string): boolean {
   return normalized === "merged" || normalized === "completed" || normalized === "done";
 }
 
-function needsReview(snapshot: Snapshot, sessionID: string): boolean {
-  return (snapshot.pending_reviews ?? []).some((review) => review.session_id === sessionID);
-}
-
 function sortRows(rows: SessionRow[], key: SortKey, dir: SortDir): SessionRow[] {
   const sorted = [...rows];
   sorted.sort((a, b) => {
@@ -94,6 +90,7 @@ export function Dashboard() {
 
   const activeCount = snapshot.active.length;
   const recentCount = snapshot.recent.length;
+  const completedCount = snapshot.recent.filter((s) => isCompletedStatus(s.status)).length;
   const totalCount = activeCount + recentCount;
 
   function handleSort(key: SortKey) {
@@ -106,8 +103,9 @@ export function Dashboard() {
   }
 
   function handleRowClick(row: SessionRow) {
-    if (isCompletedStatus(row.status) || needsReview(snapshot, row.id)) {
-      navigate({ to: "/reviews" });
+    const review = snapshot.pending_reviews?.find((r) => r.session_id === row.id);
+    if (review) {
+      navigate({ to: "/reviews", search: { order: review.order_id } });
       return;
     }
     navigate({ to: "/actor/$id", params: { id: row.id } });
@@ -139,7 +137,7 @@ export function Dashboard() {
       >
         <StatCard label={t("TOTAL")} value={totalCount} />
         <StatCard label={t("ACTIVE")} value={activeCount} />
-        <StatCard label={t("COMPLETED")} value={recentCount} />
+        <StatCard label={t("COMPLETED")} value={completedCount} />
         <StatCard label={t("COST")} value={formatCost(snapshot.total_cost_usd)} />
       </div>
 

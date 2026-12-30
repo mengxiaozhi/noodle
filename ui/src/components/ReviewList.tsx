@@ -47,6 +47,7 @@ function ReviewActions({ review }: { review: PendingReviewItem }) {
   const { mutate: send, isPending } = useSendControl();
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [failed, setFailed] = useState(false);
 
   function handleMerge() {
     send({ action: "merge", order_id: review.order_id });
@@ -57,11 +58,22 @@ function ReviewActions({ review }: { review: PendingReviewItem }) {
       setShowFeedback(true);
       return;
     }
-    if (feedback.trim()) {
-      send({ action: "request-changes", order_id: review.order_id, prompt: feedback });
-      setShowFeedback(false);
-      setFeedback("");
-    }
+    if (!feedback.trim() || isPending) return;
+    setFailed(false);
+    send(
+      { action: "request-changes", order_id: review.order_id, prompt: feedback.trim() },
+      {
+        onSuccess: (ack) => {
+          if (ack.status === "error") {
+            setFailed(true);
+            return;
+          }
+          setShowFeedback(false);
+          setFeedback("");
+        },
+        onError: () => setFailed(true),
+      },
+    );
   }
 
   function handleReject() {
@@ -103,11 +115,18 @@ function ReviewActions({ review }: { review: PendingReviewItem }) {
       <div style={{ flex: 1 }} />
 
       <div className="review-action-footer">
+        {showFeedback && failed && (
+          <p role="alert" className="text-red">
+            {t("Submission failed. Your draft is still here.")}
+          </p>
+        )}
         {showFeedback && (
           <input
             type="text"
             className="review-feedback-input"
             placeholder={t("What needs to change?")}
+            disabled={isPending}
+            aria-label={t("What needs to change?")}
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             onKeyDown={(e) => {
@@ -138,7 +157,7 @@ function ReviewActions({ review }: { review: PendingReviewItem }) {
             type="button"
             className="review-action-btn review-action-outline"
             onClick={handleRequestChanges}
-            disabled={isPending}
+            disabled={isPending || (showFeedback && !feedback.trim())}
           >
             {requestChangesLabel}
           </button>
@@ -175,10 +194,15 @@ function EmptyReviews() {
   );
 }
 
-export function ReviewList() {
+export function ReviewList({
+  order,
+  onSelect,
+}: {
+  order?: string;
+  onSelect: (id: string) => void;
+}) {
   const { data: snapshot } = useSuspenseSnapshot();
   const reviews = snapshot.pending_reviews ?? [];
-  const [selectedIdx, setSelectedIdx] = useState(0);
 
   if (reviews.length === 0) {
     return (
@@ -188,7 +212,10 @@ export function ReviewList() {
     );
   }
 
-  const activeIdx = selectedIdx >= 0 && selectedIdx < reviews.length ? selectedIdx : 0;
+  const activeIdx = Math.max(
+    0,
+    reviews.findIndex((r) => r.order_id === order),
+  );
   const review = reviews[activeIdx];
   if (!review) {
     return (
@@ -209,7 +236,7 @@ export function ReviewList() {
               role="tab"
               aria-selected={i === activeIdx}
               className={`review-tab ${i === activeIdx ? "active" : ""}`}
-              onClick={() => setSelectedIdx(i)}
+              onClick={() => onSelect(r.order_id)}
             >
               {r.title || r.task_key || r.order_id}
             </button>
@@ -217,7 +244,7 @@ export function ReviewList() {
         </div>
       )}
       <ReviewReport review={review} />
-      <ReviewActions review={review} />
+      <ReviewActions key={review.order_id} review={review} />
     </div>
   );
 }
