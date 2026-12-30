@@ -115,16 +115,16 @@ func version(parts ...[]byte) string {
 }
 
 type output struct {
-	bytes.Buffer
+	data     bytes.Buffer
 	overflow bool
 }
 
 func (b *output) Write(v []byte) (int, error) {
-	if len(v)+b.Len() > limit {
+	if len(v)+b.data.Len() > limit {
 		b.overflow = true
 		return 0, ErrLarge
 	}
-	return b.Buffer.Write(v)
+	return b.data.Write(v)
 }
 
 // Fixed Git arguments, no parent process repository overrides or optional index writes.
@@ -151,7 +151,7 @@ func (p *Project) run(ctx context.Context, index string, input []byte, args ...s
 	if err != nil {
 		return "", err
 	}
-	return buf.String(), nil
+	return buf.data.String(), nil
 }
 
 func (p *Project) git(ctx context.Context, args ...string) (string, error) {
@@ -176,9 +176,10 @@ func (p *Project) checkout(ctx context.Context) error {
 }
 
 type Change struct {
-	Path  string `json:"path"`
-	Index string `json:"index"`
-	Work  string `json:"work"`
+	Path      string `json:"path"`
+	Index     string `json:"index"`
+	Work      string `json:"work"`
+	Protected bool   `json:"protected"`
 }
 type Commit struct {
 	ID     string `json:"id"`
@@ -254,7 +255,7 @@ func (p *Project) Overview(ctx context.Context) (Overview, error) {
 		if code == "??" {
 			code = " ?"
 		}
-		v.Changes = append(v.Changes, Change{item[3:], strings.TrimSpace(code[:1]), strings.TrimSpace(code[1:2])})
+		v.Changes = append(v.Changes, Change{item[3:], strings.TrimSpace(code[:1]), strings.TrimSpace(code[1:2]), !allowed(item[3:])})
 	}
 	return v, nil
 }

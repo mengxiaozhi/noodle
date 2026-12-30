@@ -138,3 +138,44 @@ func TestCheckoutBoundary(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLinkedIndexAndStalePreview(t *testing.T) {
+	dir, p := repo(t)
+	put(t, dir, "x", "base")
+	git(t, dir, "add", "x")
+	git(t, dir, "commit", "-m", "base")
+	linked := filepath.Join(t.TempDir(), "linked")
+	git(t, dir, "worktree", "add", "-b", "linked", linked)
+	put(t, dir, "x", "primary")
+	change(t, p, "x", false)
+	put(t, linked, "x", "branch")
+	p = New(linked)
+	change(t, p, "x", false)
+	if git(t, dir, "show", ":x") != "primary" || git(t, linked, "show", ":x") != "branch" {
+		t.Fatal("wrong index")
+	}
+	s := Selection{Path: "x", Staged: true}
+	diff, err := p.Preview(t.Context(), s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Version = diff.Version
+	put(t, linked, "x", "external")
+	git(t, linked, "add", "x")
+	put(t, linked, "x", "branch")
+	if err = p.Change(t.Context(), s); err != ErrConflict {
+		t.Fatal(err)
+	}
+	if git(t, linked, "show", ":x") != "external" {
+		t.Fatal("overwrote staged edit")
+	}
+}
+
+func TestOutputLimit(t *testing.T) {
+	dir, p := repo(t)
+	put(t, dir, "data", strings.Repeat("x", limit+1))
+	git(t, dir, "add", "data")
+	if _, err := p.git(t.Context(), "show", ":data"); err != ErrLarge {
+		t.Fatal(err)
+	}
+}

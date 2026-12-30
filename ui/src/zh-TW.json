@@ -248,5 +248,7 @@
   "Select a file to edit": "選取檔案開始編輯",
   "Search": "搜尋",
   "Discard changes": "捨棄修改",
-  "Sign in with Google in the CLI. Use auto or enter a Gemini model ID.": "在終端機使用 Google 帳號登入。模型可保留 auto 自動選擇，或輸入 Gemini 模型 ID。"
+  "Sign in with Google in the CLI. Use auto or enter a Gemini model ID.": "在終端機使用 Google 帳號登入。模型可保留 auto 自動選擇，或輸入 Gemini 模型 ID。",
+  "Only protected files have changes": "變更僅涉及受保護的檔案",
+  "Protected file": "受保護的檔案"
 }

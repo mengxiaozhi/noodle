@@ -12,8 +12,9 @@ import (
 )
 
 type Preview struct {
-	Diff    string `json:"diff"`
-	Version string `json:"version"`
+	Diff     string `json:"diff"`
+	Editable bool   `json:"editable"`
+	Version  string `json:"version"`
 }
 type Selection struct {
 	Path    string `json:"path"`
@@ -110,7 +111,7 @@ func (p *Project) Preview(ctx context.Context, s Selection) (Preview, error) {
 	if err != nil || again.token != v.token {
 		return Preview{}, ErrConflict
 	}
-	return Preview{patch, v.token}, nil
+	return Preview{Diff: patch, Version: v.token, Editable: v.body != nil && utf8.Valid(v.body) && !strings.ContainsRune(string(v.body), 0)}, nil
 }
 
 // Change holds the linked worktree's own Git lock. Build a temporary index from

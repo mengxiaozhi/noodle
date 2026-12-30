@@ -1,4 +1,5 @@
 export interface Change {
+  protected: boolean;
   path: string;
   index: string;
   work: string;
@@ -10,6 +11,7 @@ export interface Overview {
   changes: Change[];
 }
 export interface Preview {
+  editable: boolean;
   diff: string;
   version: string;
 }

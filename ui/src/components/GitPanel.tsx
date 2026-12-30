@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import {
+  LockKeyhole,
   GitBranch,
   GitCommitHorizontal,
   Files,
@@ -58,11 +59,13 @@ function FileGroup({
             type="button"
             className="studio-file"
             key={f.path}
+            disabled={f.protected}
+            title={f.protected ? t("Protected file") : f.path}
             aria-pressed={selection?.path === f.path && selection.staged === staged}
             onClick={() => choose({ path: f.path, staged })}
           >
             <span className="file-code" data-code={code} title={t(codes[code] ?? code)}>
-              {code}
+              {f.protected ? <LockKeyhole size={13} aria-label={t("Protected file")} /> : code}
             </span>
             <span dir="auto" title={f.path}>
               {f.path}
@@ -132,7 +135,7 @@ function ChangePreview({
           <strong>{path}</strong>
         </div>
         <div className="studio-actions">
-          {data && (
+          {data?.editable && (
             <Link to="/ide" search={{ path }}>
               {t("Open in IDE")}
             </Link>
@@ -229,11 +232,15 @@ export function GitPanel() {
   const { data } = overview;
   const filter = search.toLowerCase().trim();
   const files = data?.changes.filter((f) => f.path.toLowerCase().includes(filter)) ?? [];
-  const [first] = files;
+  const first = files.find((f) => !f.protected);
   let selected = picked;
-  if (!picked || !files.some((f) => f.path === picked.path && (picked.staged ? f.index : f.work))) {
+  if (
+    !picked ||
+    !files.some((f) => !f.protected && f.path === picked.path && (picked.staged ? f.index : f.work))
+  ) {
     selected = first ? { path: first.path, staged: !first.work } : undefined;
   }
+  const emptyLabel = filter ? "No matching files" : "Working tree clean";
   async function refresh() {
     await overview.refetch();
     bump((x) => x + 1);
@@ -334,7 +341,7 @@ export function GitPanel() {
             ) : (
               <div className="studio-empty">
                 <GitCompareArrows size={32} />
-                {t(filter ? "No matching files" : "Working tree clean")}
+                {files.length > 0 ? t("Only protected files have changes") : t(emptyLabel)}
               </div>
             )}
           </div>
