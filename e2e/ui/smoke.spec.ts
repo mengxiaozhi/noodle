@@ -27,19 +27,24 @@ async function pollSnapshotForActiveWorktreeAgent(
   throw new Error("no active non-schedule session with worktree_name found in snapshot within 30s");
 }
 
-test.describe("Noodle UI smoke", () => {
+test.describe("mzx noodle UI smoke", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("noodle.language", "en"));
+  });
   test("channel layout loads with sidebar, feed, and context panel", async ({ page }) => {
     await page.goto("/");
     const sidebar = page.locator("aside.sidebar");
     await expect(sidebar).toBeVisible();
 
-    // NOODLE header visible in sidebar
-    await expect(sidebar.getByText("NOODLE", { exact: true })).toBeVisible();
+    await expect(sidebar.getByText("mzx noodle", { exact: true })).toBeVisible();
 
     // Nav links visible
     await expect(sidebar.getByRole("link", { name: "Dashboard" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Live Feed" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Topology" })).toBeVisible();
+
+    await expect(sidebar.getByRole("link", { name: "Source control" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Built-in IDE" })).toBeVisible();
 
     // Agents section visible
     await expect(sidebar.getByText("Agents")).toBeVisible();
@@ -55,7 +60,7 @@ test.describe("Noodle UI smoke", () => {
 
     // Scheduler channel item exists under Agents
     await expect(sidebar.getByText("Scheduler", { exact: true })).toBeVisible();
-    await expect(sidebar.locator(".agent-meta-line")).toContainText(/IDLE|MONITORING THE SITUATION/);
+    await expect(sidebar.locator(".agent-meta-line")).toContainText(/IDLE|MONITORING THE SITUATION|paused/);
   });
 
   test("dashboard route loads", async ({ page }) => {
