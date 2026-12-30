@@ -15,6 +15,10 @@ const mergeBackpressureLimit = 128
 
 func (l *Loop) buildCycleBrief(ctx context.Context) (mise.Brief, []string, bool, bool, error) {
 	l.refreshAdoptedTargets()
+	// A paused workspace still processes controls, but needs no scheduling brief.
+	if l.state == StatePaused {
+		return mise.Brief{}, nil, false, false, nil
+	}
 	brief, warnings, miseChanged, err := l.deps.Mise.Build(ctx, l.snapshotActiveSummary(), l.snapshotRecentHistory())
 	if err != nil {
 		return mise.Brief{}, warnings, false, false, err
