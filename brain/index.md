@@ -53,6 +53,7 @@
 - [[codebase/skill-path-normalization-boundary]]
 - [[codebase/startup-auto-init-config-omits-backlog-adapter]]
 - [[codebase/tmux-shutdown-summary-buffer-race]]
+- [[codebase/ui-theme-and-motion]]
 - [[codebase/unix-process-liveness-eperm]]
 - [[codebase/windows-cross-build-needs-os-specific-process-control]]
 - [[codebase/worktree-gotchas]]
