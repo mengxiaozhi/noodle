@@ -1,21 +1,14 @@
-[routing.defaults]
-provider = "claude"
-model = "claude-opus-4-6"
+mode = "supervised"
 
-# Tag-specific routing overrides. Example:
-# [routing.tags.urgent]
-# provider = "claude"
-# model = "claude-opus-4-6"
+[routing.defaults]
+provider = "codex"
+model = "gpt-6-sol"
+
+[concurrency]
+max_concurrency = 1
 
 [skills]
 paths = [".agents/skills"]
-
-[agents.claude]
-path = "~/.claude"
-args = ["--dangerously-skip-permissions", "--verbose"]
-
-[agents.codex]
-path = "~/.codex"
 
 [adapters.backlog]
 skill = "todo"
