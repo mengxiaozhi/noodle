@@ -106,3 +106,9 @@
 78. [x] ~~Configure vite-plugin-react to install babel-plugin-react-compiler~~ — done. Added `babel-plugin-react-compiler` to `@vitejs/plugin-react` babel config in `ui/vite.config.ts`.
 81. [x] ~~Parallel stage groups — add `group` integer field to stages; stages in the same group run concurrently, groups execute sequentially. Enables model-aware scheduling (e.g., Codex phases in group 0, Opus phases in group 1). [[archive/plans/81-stage-groups/overview]]~~ — done.
 77. [x] ~~Virtualized feed rendering — add @tanstack/react-virtual to AgentFeed and SchedulerFeed. Shared VirtualizedFeed component with dynamic measurement, auto-scroll, overscan. StreamingDelta renders as non-virtualized tail. Entrance animations suppressed inside virtualized containers.~~ — done.
+
+120. [x] 圖形化 Git 管理，含分支、歷史、差異、單檔暫存與取消暫存。
+121. [x] 內建 IDE，含檔案樹、語法上色、搜尋、版本衝突與草稿保護。
+122. [x] 工作台採用綠色主題。
+123. [x] 工作台改名為 mzx noodle，保留指令與設定路徑。
+124. [x] AI 串接新增 Gemini CLI、模型選擇與串流事件解析。

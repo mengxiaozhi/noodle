@@ -4,25 +4,34 @@ Skill-based agent orchestration. Built in Go.
 
 ## Install
 
-Give this to your agent:
+Build this fork locally with Go, Node.js, Git and pnpm. Run these commands from the project root.
 
-```md
-Install Noodle and set up this project. Follow the instructions at
-https://raw.githubusercontent.com/poteto/noodle/main/INSTALL.md
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+./bin/noodle start --paused
 ```
-
-Or follow the [getting started guide](https://noodle-run.github.io/noodle/getting-started) to set up manually.
 
 ## 繁體中文工作區
 
 在專案根目錄執行 `pnpm build`，再執行 `./bin/noodle start --paused`。這個選項會先開啟工作區，等你恢復排程後才讀取待辦清單、派發新任務。已在執行的工作不會因暫停而停止。
 
 1. 從側欄「語言」切換繁體中文或 English。瀏覽器會記住選擇。
-2. 到「AI 串接」選擇 Codex 或 Claude Code。若尚未登入，請在終端機執行頁面上的登入指令。系統只檢查 CLI 是否可用，未驗證登入或模型權限。
+2. 到「AI 串接」選擇 Codex、Claude Code 或 Gemini CLI。若尚未登入，請在終端機執行頁面上的登入指令。系統只檢查 CLI 是否可用，未驗證登入或模型權限。
 3. 填寫模型、技能和任務內容，再按「送出工單」。這些設定只供該張工單使用。專案預設值在 `.noodle.toml` 的 `[routing.defaults]`，修改後需重啟。
 4. 到「即時動態」按「恢復排程」。此操作也會開放排程器處理其他待辦。請在可信任的專案中使用，並在「審核」檢查變更。
 
 本專案採用 Codex 的 workspace-write 沙箱。Claude Code 執行器會略過權限檢查。監督模式控制合併審核，不限制命令的執行權限。
+
+## Git 管理與內建 IDE
+
+- 「Git 管理」顯示目前工作區的本機及遠端追蹤分支、最近 60 筆提交和檔案變更。分開選擇已暫存及未暫存版本檢視差異。暫存與取消暫存會處理整個檔案。重新命名會分列為新增與刪除。
+- 「內建 IDE」可從檔案樹、路徑搜尋或 Git 差異開啟檔案。按 Ctrl / ⌘ + F 搜尋，Ctrl / ⌘ + S 儲存。若檔案已從外部修改，請先複製草稿再重新載入。
+- 請從本機程式提供的網址開啟這兩頁。編輯限於 Git 專案內現有的 UTF-8 文字檔，單檔上限 1 MiB。未追蹤且被 Git 忽略的檔案、符號連結及受保護路徑（例如 `.git`、`.noodle`、`.codex` 和 `.env*`）無法編輯。
+
+## Gemini CLI
+
+安裝 [Gemini CLI](https://geminicli.com/docs/get-started/installation/) 後，先在終端執行 `gemini` 完成登入。請確保啟動 mzx noodle 的終端可執行 `gemini`，或在 `.noodle.toml` 的 `[agents.gemini]` 設定 `path` 指向執行檔所在目錄。重新啟動後，在「AI 串接」選擇 Gemini CLI，使用 `auto` 或帳號支援的模型名稱。工單透過標準輸入傳入，使用 CLI 的預設授權模式。每張工單可獨立選擇模型。
 
 ## Docs
 

@@ -21,7 +21,7 @@ priority: [115, 84, 88, 90, 118, 116, 117, 110, 96, 101, 100, 86, 111, 85, 69]
 
 # Todos
 
-<!-- next-id: 122 -->
+<!-- next-id: 125 -->
 <!-- completed todos live in archive/completed_todos.md -->
 <!-- completed plans live in archive/plans/ -->
 
@@ -39,8 +39,6 @@ priority: [115, 84, 88, 90, 118, 116, 117, 110, 96, 101, 100, 86, 111, 85, 69]
 86. [ ] Integrate diffs.com diff-rendering component into the web UI — add a bundled JS diff component (from https://diffs.com/) that renders code changes as inline diffs. Show diffs in two places: (1) inline in the session activity feed alongside each code-change event, collapsed by default with a click-to-expand interaction (avoid noise in the feed), and (2) in a dedicated diff tab/panel that collects all code changes from a session (expanded by default). Ship-ready: fully integrated, styled, and tested. [[plans/86-diffs-integration/overview]]
 111. [ ] Allow viewing backlog items in the UI. #needs_plan
 118. [ ] Unify Noodle's launch surface so operators can start both interactive sessions and structured work from one place with explicit provider/model/runtime selection, instead of scattering spawn controls across scheduler-only UI affordances. #needs_plan
-120. [ ] 圖形化 Git 管理 — 提供目前分支、分支清單、提交歷史、檔案狀態及逐檔差異，支援手動暫存與取消暫存。僅操作目前專案，保留既有變更，不自動提交或推送。 #needs_plan
-121. [ ] 內建 IDE — 接續任務 120，從專案檔案樹或 Git 差異開啟文字檔，提供語法上色、搜尋、編輯與儲存。限制在專案根目錄內，防止覆寫外部變更，離開前提醒未儲存內容。 #needs_plan
 
 ## Backend
 

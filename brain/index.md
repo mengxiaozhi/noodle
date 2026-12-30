@@ -37,6 +37,7 @@
 - [[codebase/orders-lifecycle-defaults-on-promotion]]
 - [[codebase/dashboard-session-history]]
 - [[codebase/paused-workspace-and-manual-orders]]
+- [[codebase/project-tools]]
 - [[codebase/provider-routing-must-fail-loudly]]
 - [[codebase/projection-owns-snapshot-active-order-ids]]
 - [[codebase/release-changelog-wrapper-script]]
