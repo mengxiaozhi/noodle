@@ -19,8 +19,8 @@ var (
 	reTodoLine       = regexp.MustCompile(`^([0-9]+)\. \[([ xX])\] (.*)$`)
 	reTag            = regexp.MustCompile(`#[A-Za-z0-9_-]+`)
 	reEstimate       = regexp.MustCompile(`~(small|medium|large)`)
-	rePlanRef = regexp.MustCompile(`\[\[plans/([0-9]+-[^/]+)/overview\]\]`)
-	reSpaces  = regexp.MustCompile(`\s+`)
+	rePlanRef        = regexp.MustCompile(`\[\[plans/([0-9]+-[^/]+)/overview\]\]`)
+	reSpaces         = regexp.MustCompile(`\s+`)
 )
 
 type backlogPayload struct {
@@ -36,7 +36,7 @@ func main() {
 	var err error
 	switch os.Args[1] {
 	case "backlog-sync":
-		err = backlogSync()
+		err = backlogSync(os.Stdout)
 	case "backlog-add":
 		err = backlogAdd()
 	case "backlog-done":
@@ -63,7 +63,7 @@ func die(message string) {
 	os.Exit(1)
 }
 
-func backlogSync() error {
+func backlogSync(out io.Writer) error {
 	todosFile := envOrDefault("NOODLE_TODOS_FILE", "brain/todos.md")
 	file, err := os.Open(todosFile)
 	if err != nil {
@@ -77,7 +77,17 @@ func backlogSync() error {
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
 	section := ""
-	encoder := json.NewEncoder(os.Stdout)
+	encoder := json.NewEncoder(out)
+	include := make(map[string]bool)
+	if raw := strings.TrimSpace(os.Getenv("NOODLE_TODO_IDS")); raw != "" {
+		for _, item := range strings.Split(raw, ",") {
+			id := strings.TrimSpace(item)
+			if _, err := strconv.ParseUint(id, 10, 64); err != nil {
+				return fmt.Errorf("invalid NOODLE_TODO_IDS entry %q", id)
+			}
+			include[id] = true
+		}
+	}
 	for scanner.Scan() {
 		line := scanner.Text()
 		if m := reSectionHeading.FindStringSubmatch(line); len(m) == 2 {
@@ -91,6 +101,9 @@ func backlogSync() error {
 		}
 
 		id := m[1]
+		if len(include) > 0 && !include[id] {
+			continue
+		}
 		mark := m[2]
 		raw := m[3]
 		status := "open"
@@ -365,4 +378,3 @@ func envOrDefault(key, fallback string) string {
 	}
 	return value
 }
-
