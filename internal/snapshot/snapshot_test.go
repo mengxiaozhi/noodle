@@ -478,6 +478,7 @@ func TestLoadSnapshotFromLoopState(t *testing.T) {
 				SessionID:   "cook-b",
 				Status:      "completed",
 				TaskKey:     "plan",
+				DurationS:   137,
 				CompletedAt: now.Add(-5 * time.Minute),
 			},
 		},
@@ -522,6 +523,9 @@ func TestLoadSnapshotFromLoopState(t *testing.T) {
 	}
 	if len(snap.Recent) != 1 {
 		t.Fatalf("recent count = %d, want 1", len(snap.Recent))
+	}
+	if snap.Recent[0].DurationSeconds != 137 {
+		t.Errorf("recent duration = %d, want 137", snap.Recent[0].DurationSeconds)
 	}
 	if snap.Recent[0].ID != "cook-b" {
 		t.Errorf("recent[0] id = %q", snap.Recent[0].ID)

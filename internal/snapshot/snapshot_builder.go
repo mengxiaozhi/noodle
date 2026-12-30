@@ -56,11 +56,12 @@ func LoadSnapshot(runtimeDir string, now time.Time, state loop.LoopState) (Snaps
 
 	for _, item := range state.RecentHistory {
 		session := Session{
-			ID:           item.SessionID,
-			DisplayName:  item.SessionID,
-			Status:       stringx.Normalize(item.Status),
-			LastActivity: item.CompletedAt,
-			TaskKey:      item.TaskKey,
+			ID:              item.SessionID,
+			DisplayName:     item.SessionID,
+			Status:          stringx.Normalize(item.Status),
+			LastActivity:    item.CompletedAt,
+			DurationSeconds: item.DurationS,
+			TaskKey:         item.TaskKey,
 		}
 		sessions = append(sessions, session)
 		recent = append(recent, session)
