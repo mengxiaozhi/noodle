@@ -19,8 +19,10 @@
   flex-shrink: 0;
 }
 .sidebar-header {
-  font-size: 16px;
-  padding: 0 20px;
+  font-size: 15px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  padding: 0 14px;
 }
 .header-status {
   font: 500 12px var(--font-body);
@@ -167,7 +169,7 @@
   letter-spacing: 0;
 }
 .feed-content:has(.welcome) {
-  background: radial-gradient(ellipse at center, #ffbd4510, transparent 66%);
+  background: radial-gradient(ellipse at center, #55e29b14, transparent 66%);
 }
 .feed-content:has(.welcome) > div {
   margin: auto 0;

@@ -152,7 +152,7 @@ export function AgentFeed({ sessionId }: { sessionId: string }) {
     <>
       <AgentHeader session={session} onStopAll={handleStopAll} isPending={isControlPending} />
 
-      <div className="feed-watermark">NOODLE</div>
+      <div className="feed-watermark">mzx noodle</div>
 
       <VirtualizedFeed
         items={items}

@@ -16,9 +16,9 @@
   --color-text-primary: #e5e5e5;
   --color-text-secondary: #b8bbc4;
   --color-text-tertiary: #989da9;
-  --color-accent: #ffcb57;
-  --color-accent-dim: rgba(245, 197, 24, 0.12);
-  --color-accent-subtle: rgba(245, 197, 24, 0.06);
+  --color-accent: #55e29b;
+  --color-accent-dim: rgba(85, 226, 155, 0.12);
+  --color-accent-subtle: rgba(85, 226, 155, 0.06);
   --color-green: #4ade80;
   --color-green-glow: rgba(74, 222, 128, 0.1);
   --color-red: #f87171;

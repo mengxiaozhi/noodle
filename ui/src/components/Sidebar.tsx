@@ -150,7 +150,7 @@ export function Sidebar() {
     <aside className="sidebar">
       <div className="sidebar-header">
         <div className="logo-mark" />
-        <span>NOODLE</span>
+        <span>mzx noodle</span>
         <span className="header-status">
           <ConnectionDot /> {t(currentStatusLabel)}
         </span>

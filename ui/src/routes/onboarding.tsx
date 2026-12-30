@@ -11,19 +11,21 @@ function OnboardingPage() {
         <header>
           <div className="flex items-center gap-3 mb-6">
             <div className="logo-mark" />
-            <h1 className="font-display text-2xl font-bold tracking-wider text-accent">NOODLE</h1>
+            <h1 className="font-display text-2xl font-bold tracking-wider text-accent">
+              mzx noodle
+            </h1>
             <LanguagePicker />
           </div>
         </header>
 
-        {/* What is Noodle */}
+        {/* What is mzx noodle */}
         <section>
           <h2 className="font-display text-sm font-bold text-accent tracking-wider uppercase mb-3">
-            {t("What is Noodle")}
+            {t("What is mzx noodle")}
           </h2>
           <p className="text-text-secondary leading-relaxed">
             {t(
-              "Noodle is an open-source AI coding framework built on the kitchen brigade model. It orchestrates multiple AI agents through skills — the single extension point — using an LLM-powered scheduler to coordinate work across your codebase.",
+              "mzx noodle is an open-source AI coding framework built on the kitchen brigade model. It orchestrates multiple AI agents through skills — the single extension point — using an LLM-powered scheduler to coordinate work across your codebase.",
             )}
           </p>
         </section>

@@ -1,4 +1,4 @@
-# Noodle
+# mzx noodle
 
 Skill-based agent orchestration. Built in Go.
 

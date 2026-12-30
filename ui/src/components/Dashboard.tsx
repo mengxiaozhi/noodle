@@ -235,7 +235,7 @@ export function Dashboard() {
               <>
                 <p>
                   {t(
-                    "No sessions yet. Noodle runs sessions when the scheduler creates orders from your backlog.",
+                    "No sessions yet. mzx noodle runs sessions when the scheduler creates orders from your backlog.",
                   )}
                 </p>
                 <Link to="/onboarding">{t("Learn how the loop works")}</Link>

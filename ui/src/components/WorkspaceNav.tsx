@@ -27,7 +27,7 @@ export function WorkspaceNav() {
         <button type="button" aria-label={t("Open menu")} onClick={() => open("menu")}>
           <Menu size={20} />
         </button>
-        <strong>NOODLE</strong>
+        <strong>mzx noodle</strong>
         {feed && (
           <button type="button" aria-label={t("Details")} onClick={() => open("details")}>
             <PanelRightOpen size={20} />

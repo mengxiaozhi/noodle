@@ -17,8 +17,8 @@ export function AppError({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex flex-col h-screen bg-bg-depth">
       <div className="flex items-center justify-between px-10 pt-7 pb-6 border-b border-border-subtle bg-bg-depth shrink-0">
-        <h1 className="font-display font-bold text-lg tracking-wider uppercase text-text-primary">
-          NOODLE
+        <h1 className="font-display font-bold text-lg tracking-wider text-text-primary">
+          mzx noodle
         </h1>
       </div>
 
@@ -29,7 +29,7 @@ export function AppError({ error, reset }: ErrorComponentProps) {
           </h2>
           <p className="text-neutral-500 text-sm mb-6">
             {t(
-              "The dashboard couldn't load. This usually means the noodle server is down or restarting.",
+              "The dashboard couldn't load. This usually means the mzx noodle server is down or restarting.",
             )}
           </p>
 

@@ -145,7 +145,7 @@ function OrderForm({ config, checking }: { config: ConfigDefaults; checking: boo
               {t(
                 available
                   ? "Run this in your terminal to sign in. CLI detection does not verify login."
-                  : "Install the CLI first, then restart Noodle if your PATH changed.",
+                  : "Install the CLI first, then restart mzx noodle if your PATH changed.",
               )}
             </p>
             <LoginCommand key={provider} command={providers[provider].login} />

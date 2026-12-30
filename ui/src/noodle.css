@@ -125,7 +125,7 @@
   transform: translateX(2px);
 }
 .nav-item.active {
-  background: rgba(245, 197, 24, 0.05);
+  background: rgba(85, 226, 155, 0.05);
   border: 1px solid var(--color-accent);
   color: var(--color-accent);
 }
@@ -701,7 +701,7 @@
 .message-row:hover {
   background: rgba(255, 255, 255, 0.02);
 }
-/* Scheduler rows — yellow accent on hover */
+/* Scheduler rows — green accent on hover */
 .message-row.type-manager:hover {
   border-left-color: var(--color-accent);
 }
@@ -784,7 +784,7 @@
 .msg-badge.badge-user:hover {
   background: #2a2a2a;
 }
-/* Scheduler badge — black on accent yellow */
+/* Scheduler badge — dark on accent */
 .msg-badge.badge-manager {
   background: var(--color-accent);
   color: black;
@@ -815,7 +815,7 @@
   background: transparent;
 }
 .msg-badge.badge-edit:hover {
-  background: rgba(245, 197, 24, 0.1);
+  background: rgba(85, 226, 155, 0.1);
 }
 .msg-badge.badge-write {
   color: var(--color-green);
@@ -831,7 +831,7 @@
   background: transparent;
 }
 .msg-badge.badge-bash:hover {
-  background: rgba(245, 197, 24, 0.1);
+  background: rgba(85, 226, 155, 0.1);
 }
 
 .msg-body {
@@ -1347,13 +1347,13 @@ foreignObject.node.node-clickable .tree-node-card:active {
 }
 @keyframes focus-glow-settle {
   0% {
-    box-shadow: 0 0 0 1px rgba(245, 197, 24, 0.2);
+    box-shadow: 0 0 0 1px rgba(85, 226, 155, 0.2);
   }
   50% {
-    box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.12);
+    box-shadow: 0 0 0 3px rgba(85, 226, 155, 0.12);
   }
   100% {
-    box-shadow: 0 0 0 1px rgba(245, 197, 24, 0.08);
+    box-shadow: 0 0 0 1px rgba(85, 226, 155, 0.08);
   }
 }
 .input-row:focus-within {
@@ -1433,7 +1433,7 @@ foreignObject.node.node-clickable .tree-node-card:active {
 }
 .btn-submit:active {
   transform: scale(0.96);
-  background: #ffe066;
+  background: #8ef3bb;
 }
 .btn-submit:disabled {
   opacity: 0.4;
