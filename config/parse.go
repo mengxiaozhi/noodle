@@ -31,19 +31,25 @@ func Load(path string) (Config, ValidationResult, error) {
 		return Config{}, ValidationResult{}, fmt.Errorf("read %s: %w", path, err)
 	}
 
-	config, parseDiagnostics, err := parseWithDiagnostics(data)
-	if err != nil {
-		return Config{}, ValidationResult{}, err
-	}
-	validation := Validate(config)
-	validation.Diagnostics = append(parseDiagnostics, validation.Diagnostics...)
-	return config, validation, nil
+	return ParseWithDiagnostics(data)
 }
 
 // Parse parses a .noodle.toml payload and applies omitted-field defaults.
 func Parse(data []byte) (Config, error) {
 	config, _, err := parseWithDiagnostics(data)
 	return config, err
+}
+
+// ParseWithDiagnostics includes value normalization warnings so editors can
+// reject a save that would be interpreted differently from the user's input.
+func ParseWithDiagnostics(data []byte) (Config, ValidationResult, error) {
+	cfg, diagnostics, err := parseWithDiagnostics(data)
+	if err != nil {
+		return Config{}, ValidationResult{}, err
+	}
+	result := Validate(cfg)
+	result.Diagnostics = append(diagnostics, result.Diagnostics...)
+	return cfg, result, nil
 }
 
 func parseWithDiagnostics(data []byte) (Config, []ConfigDiagnostic, error) {

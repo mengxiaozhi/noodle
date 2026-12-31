@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/poteto/noodle/config"
 	"github.com/poteto/noodle/internal/project"
 )
 
@@ -17,6 +18,31 @@ import (
 func projectHandler(dir string, other http.Handler) http.Handler {
 	p := project.New(dir)
 	api := http.NewServeMux()
+	api.HandleFunc("GET /api/project/config", func(w http.ResponseWriter, r *http.Request) {
+		d, err := p.ReadConfig(r.Context())
+		if err != nil {
+			projectResult(w, nil, err)
+			return
+		}
+		cfg, problems, err := d.Settings()
+		if err != nil {
+			projectResult(w, nil, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, struct {
+			project.ConfigDocument
+			Settings config.Config `json:"settings"`
+			Problems []string      `json:"problems"`
+		}{d, cfg, problems})
+	})
+	api.HandleFunc("POST /api/project/config", func(w http.ResponseWriter, r *http.Request) {
+		var d project.ConfigDocument
+		if !decodeProject(w, r, &d) {
+			return
+		}
+		v, err := p.SaveConfig(r.Context(), d)
+		projectResult(w, v, err)
+	})
 	api.HandleFunc("GET /api/project/git", func(w http.ResponseWriter, r *http.Request) {
 		v, err := p.Overview(r.Context())
 		projectResult(w, v, err)
@@ -94,7 +120,7 @@ func projectResult(w http.ResponseWriter, v any, err error) {
 		code = http.StatusConflict
 	case errors.Is(err, project.ErrRestricted):
 		code = http.StatusForbidden
-	case errors.Is(err, project.ErrBinary), errors.Is(err, project.ErrLarge), errors.Is(err, project.ErrUnavailable):
+	case errors.Is(err, project.ErrInvalidConfig), errors.Is(err, project.ErrBinary), errors.Is(err, project.ErrLarge), errors.Is(err, project.ErrUnavailable):
 	default:
 		http.Error(w, "unavailable", code)
 		return

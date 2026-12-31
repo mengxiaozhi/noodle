@@ -18,6 +18,7 @@ import {
   X,
   Square,
   ChevronRight,
+  Settings2,
 } from "lucide-react";
 import { OverflowTooltip } from "./OverflowTooltip";
 
@@ -200,6 +201,12 @@ export function Sidebar() {
           label={t("AI connections")}
           active={pathname === "/connect"}
           icon={<Cable className="nav-icon" size={16} strokeWidth={1.5} />}
+        />
+        <NavLink
+          to="/settings"
+          label={t("Settings")}
+          active={pathname === "/settings"}
+          icon={<Settings2 className="nav-icon" size={16} strokeWidth={1.5} />}
         />
       </nav>
 

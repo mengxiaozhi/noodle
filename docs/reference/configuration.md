@@ -2,6 +2,8 @@
 
 Noodle is configured through a `.noodle.toml` file at the root of your project. When no config file exists, Noodle uses sensible defaults for all values.
 
+The local web app also has a **Settings** page. It edits the common settings and existing adapter scripts through a form, saves them to `.noodle.toml`, and preserves unrelated TOML sections and comments. Use the built-in IDE for adding or removing adapters or editing fields outside the form. Restart Noodle after saving to apply the new configuration.
+
 ## Minimal config
 
 Most projects only need routing defaults and a skills path:

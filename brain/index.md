@@ -61,6 +61,7 @@
 - [[codebase/worktree-create-errors-must-include-git-stderr]]
 - [[codebase/worktree-prune-patch-equivalence]]
 - [[codebase/worktree-skill-entrypoint]]
+- [[codebase/gui-config-editor]]
 - [[codebase/ws-http-snapshot-race-after-control-ack]]
 
 ## Backlog

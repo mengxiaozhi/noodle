@@ -34,7 +34,8 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "streaming-markdown": "^0.2.15",
-    "tailwindcss": "^4.2.1"
+    "tailwindcss": "^4.2.1",
+    "toml-eslint-parser": "1.0.3"
   },
   "devDependencies": {
     "@tanstack/router-plugin": "^1.164.0",

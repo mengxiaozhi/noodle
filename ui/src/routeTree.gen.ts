@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TopologyRouteImport } from './routes/topology'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as IdeRouteImport } from './routes/ide'
@@ -22,6 +23,11 @@ import { Route as ActorIdRouteImport } from './routes/actor.$id'
 const TopologyRoute = TopologyRouteImport.update({
   id: '/topology',
   path: '/topology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReviewsRoute = ReviewsRouteImport.update({
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/ide': typeof IdeRoute
   '/onboarding': typeof OnboardingRoute
   '/reviews': typeof ReviewsRoute
+  '/settings': typeof SettingsRoute
   '/topology': typeof TopologyRoute
   '/actor/$id': typeof ActorIdRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/ide': typeof IdeRoute
   '/onboarding': typeof OnboardingRoute
   '/reviews': typeof ReviewsRoute
+  '/settings': typeof SettingsRoute
   '/topology': typeof TopologyRoute
   '/actor/$id': typeof ActorIdRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/ide': typeof IdeRoute
   '/onboarding': typeof OnboardingRoute
   '/reviews': typeof ReviewsRoute
+  '/settings': typeof SettingsRoute
   '/topology': typeof TopologyRoute
   '/actor/$id': typeof ActorIdRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/ide'
     | '/onboarding'
     | '/reviews'
+    | '/settings'
     | '/topology'
     | '/actor/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/ide'
     | '/onboarding'
     | '/reviews'
+    | '/settings'
     | '/topology'
     | '/actor/$id'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/ide'
     | '/onboarding'
     | '/reviews'
+    | '/settings'
     | '/topology'
     | '/actor/$id'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   IdeRoute: typeof IdeRoute
   OnboardingRoute: typeof OnboardingRoute
   ReviewsRoute: typeof ReviewsRoute
+  SettingsRoute: typeof SettingsRoute
   TopologyRoute: typeof TopologyRoute
   ActorIdRoute: typeof ActorIdRoute
 }
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/topology'
       fullPath: '/topology'
       preLoaderRoute: typeof TopologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reviews': {
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   IdeRoute: IdeRoute,
   OnboardingRoute: OnboardingRoute,
   ReviewsRoute: ReviewsRoute,
+  SettingsRoute: SettingsRoute,
   TopologyRoute: TopologyRoute,
   ActorIdRoute: ActorIdRoute,
 }
