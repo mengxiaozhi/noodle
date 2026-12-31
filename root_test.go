@@ -3,10 +3,65 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/spf13/cobra"
 )
+
+func TestForkLaunch(t *testing.T) {
+	original := os.Args
+	t.Cleanup(func() { os.Args = original })
+	for _, tc := range []struct {
+		argv   []string
+		paused bool
+	}{
+		{[]string{filepath.Join("bin", "mxz_noodel")}, true},
+		{[]string{"mxz_noodel.exe"}, true},
+		{[]string{"mxz_noodel.EXE"}, true},
+		{[]string{"mxz_noodel", "start"}, false},
+	} {
+		os.Args = tc.argv
+		root := NewRootCmd()
+		if root.Name() != "mxz_noodel" {
+			t.Fatalf("root name = %q", root.Name())
+		}
+		// Exercise Cobra's real argument parsing without initializing a project.
+		root.PersistentPreRunE = nil
+		start, _, err := root.Find([]string{"start"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		start.RunE = func(cmd *cobra.Command, _ []string) error {
+			paused, err := cmd.Flags().GetBool("paused")
+			if paused != tc.paused {
+				t.Errorf("%v: paused = %v, want %v", tc.argv, paused, tc.paused)
+			}
+			return err
+		}
+		if cmd, err := root.ExecuteC(); err != nil || cmd != start {
+			t.Fatalf("%v: command = %v, err = %v", tc.argv, cmd, err)
+		}
+	}
+}
+
+func TestForkVersion(t *testing.T) {
+	original := os.Args
+	t.Cleanup(func() { os.Args = original })
+	for _, arg := range []string{"version", "--version"} {
+		t.Run(arg, func(t *testing.T) {
+			os.Args = []string{"mxz_noodel", arg}
+			out := captureStdout(t, func() {
+				if err := NewRootCmd().Execute(); err != nil {
+					t.Fatal(err)
+				}
+			})
+			if strings.TrimSpace(out) != "mxz_noodel "+currentVersion() {
+				t.Fatalf("version output = %q", out)
+			}
+		})
+	}
+}
 
 func TestRootCommandRegistersAllSubcommands(t *testing.T) {
 	root := NewRootCmd()

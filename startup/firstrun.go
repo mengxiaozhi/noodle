@@ -61,7 +61,7 @@ Created .noodle/ directory and .noodle.toml config.
 
 Next steps:
   Point your coding agent at INSTALL.md to set up skills and config.
-  Open the web UI at the configured address, or run "noodle status" for CLI.
+  Open the web UI at the configured address, or use the "status" subcommand.
 `)
 	}
 

@@ -34,6 +34,7 @@
 - [[codebase/fixture-directories]]
 - [[codebase/loop-test-overlap-matrix]]
 - [[codebase/merge-recovery-synthetic-cooks-must-preserve-task-key]]
+- [[codebase/mxz-noodel-launcher]]
 - [[codebase/orders-lifecycle-defaults-on-promotion]]
 - [[codebase/dashboard-session-history]]
 - [[codebase/paused-workspace-and-manual-orders]]

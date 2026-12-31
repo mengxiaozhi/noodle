@@ -4,11 +4,23 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/poteto/noodle/config"
 	"github.com/poteto/noodle/startup"
 	"github.com/spf13/cobra"
 )
+
+const forkCommand = "mxz_noodel"
+
+func cliName() string {
+	switch strings.ToLower(filepath.Base(os.Args[0])) {
+	case forkCommand, forkCommand + ".exe":
+		return forkCommand
+	default:
+		return "noodle"
+	}
+}
 
 // App holds loaded configuration and validation state, shared across all subcommands.
 type App struct {
@@ -24,7 +36,7 @@ func NewRootCmd() *cobra.Command {
 	var showVersion bool
 
 	root := &cobra.Command{
-		Use:           "noodle",
+		Use:           cliName(),
 		Short:         "Open-source AI coding framework",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -63,8 +75,14 @@ func NewRootCmd() *cobra.Command {
 			)
 		},
 	}
+	if root.Name() == forkCommand {
+		root.Short = "Open the mzx noodle workspace with scheduling paused"
+		if len(os.Args) == 1 {
+			root.SetArgs([]string{"start", "--paused"})
+		}
+	}
 	root.PersistentFlags().StringVar(&projectDirFlag, "project-dir", "", "project directory (default: current directory, env: NOODLE_PROJECT_DIR)")
-	root.Flags().BoolVar(&showVersion, "version", false, "Print noodle version")
+	root.Flags().BoolVar(&showVersion, "version", false, "Print "+root.Name()+" version")
 
 	root.AddCommand(
 		newStartCmd(&app),

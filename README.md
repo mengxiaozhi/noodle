@@ -2,19 +2,31 @@
 
 Skill-based agent orchestration. Built in Go.
 
-## Install
+## 安裝個人版 mxz_noodel
 
-Build this fork locally with Go, Node.js, Git and pnpm. Run these commands from the project root.
+請先安裝 Go、Node.js、Git 和 pnpm，然後在原始碼目錄執行以下指令。
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm build
-./bin/noodle start --paused
+pnpm install:mxz
 ```
+
+這會把內含網頁介面的執行檔安裝到 `~/.local/bin/mxz_noodel`（Windows 為 `mxz_noodel.exe`），保留原版 `noodle`。請確認 `~/.local/bin` 在 `PATH` 中。更新原始碼後，重跑 `pnpm install:mxz` 即可更新個人版。
+
+進入想管理的 Git 專案後，在終端機執行以下指令。
+
+```sh
+mxz_noodel --version  # 確認輸出以 mxz_noodel 開頭
+mxz_noodel            # 開啟工作區，預設暫停排程
+```
+
+要立即啟動排程可用 `mxz_noodel start`。兩個版本在同一專案共用 `.noodle.toml` 和 `.noodle/`，切換前請先停止該專案正在執行的版本。
+
+若只想打包，在原始碼目錄執行 `pnpm build`，即可將 `bin/mxz_noodel` 複製到其他目錄使用。請保留檔名，程式會依名稱選擇啟動方式。
 
 ## 繁體中文工作區
 
-在專案根目錄執行 `pnpm build`，再執行 `./bin/noodle start --paused`。這個選項會先開啟工作區，等你恢復排程後才讀取待辦清單、派發新任務。已在執行的工作不會因暫停而停止。
+`mxz_noodel` 等同於 `mxz_noodel start --paused`。等你恢復排程後才讀取待辦清單、派發新任務。已在執行的工作不會因暫停而停止。
 
 1. 從側欄「語言」切換繁體中文或 English。瀏覽器會記住選擇。
 2. 到「AI 串接」選擇 Codex、Claude Code 或 Gemini CLI。若尚未登入，請在終端機執行頁面上的登入指令。系統只檢查 CLI 是否可用，未驗證登入或模型權限。
