@@ -19,8 +19,8 @@ type ProcessHandle struct {
 	cmd *exec.Cmd
 
 	stdin  io.WriteCloser
-	stdout io.ReadCloser
-	stderr io.ReadCloser
+	stdout *os.File
+	stderr *os.File
 
 	done     chan struct{}
 	doneOnce sync.Once
@@ -42,20 +42,32 @@ type processMetadata struct {
 func StartProcess(cmd *exec.Cmd) (*ProcessHandle, error) {
 	configureChildProcess(cmd)
 
-	stdin, err := cmd.StdinPipe()
-	if err != nil {
-		return nil, fmt.Errorf("create stdin pipe: %w", err)
+	// Cmd.Wait closes StdoutPipe and StderrPipe before late readers can
+	// consume a fast child's final output. Give the readers their own ends.
+	if cmd.Stdout != nil || cmd.Stderr != nil {
+		return nil, fmt.Errorf("process output already configured")
 	}
-	stdout, err := cmd.StdoutPipe()
+	stdout, outWriter, err := os.Pipe()
 	if err != nil {
 		return nil, fmt.Errorf("create stdout pipe: %w", err)
 	}
-	stderr, err := cmd.StderrPipe()
+	defer outWriter.Close()
+	stderr, errWriter, err := os.Pipe()
 	if err != nil {
+		stdout.Close()
 		return nil, fmt.Errorf("create stderr pipe: %w", err)
 	}
-
+	defer errWriter.Close()
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		stdout.Close()
+		stderr.Close()
+		return nil, fmt.Errorf("create stdin pipe: %w", err)
+	}
+	cmd.Stdout, cmd.Stderr = outWriter, errWriter
 	if err := cmd.Start(); err != nil {
+		stdout.Close()
+		stderr.Close()
 		return nil, ProcessStartError{Cause: err}
 	}
 
@@ -74,10 +86,10 @@ func StartProcess(cmd *exec.Cmd) (*ProcessHandle, error) {
 // Stdin returns the write end of the child's stdin pipe.
 func (h *ProcessHandle) Stdin() io.WriteCloser { return h.stdin }
 
-// Stdout returns the read end of the child's stdout pipe.
+// Stdout returns the caller-owned read end of the stdout pipe.
 func (h *ProcessHandle) Stdout() io.ReadCloser { return h.stdout }
 
-// Stderr returns the read end of the child's stderr pipe.
+// Stderr returns the caller-owned read end of the stderr pipe.
 func (h *ProcessHandle) Stderr() io.ReadCloser { return h.stderr }
 
 // Done returns a channel that is closed when the process exits.
@@ -110,6 +122,11 @@ func (h *ProcessHandle) ForceKill() error {
 
 func (h *ProcessHandle) wait() {
 	err := h.cmd.Wait()
+	// A background descendant can inherit an output descriptor. Bound
+	// reads after exit so the session can still finish in that case.
+	deadline := time.Now().Add(10 * time.Second)
+	_ = h.stdout.SetReadDeadline(deadline)
+	_ = h.stderr.SetReadDeadline(deadline)
 	h.mu.Lock()
 	h.exited = true
 	if err != nil {

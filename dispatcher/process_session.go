@@ -52,6 +52,7 @@ func (s *processSession) start(ctx context.Context) {
 	go func() {
 		defer s.wg.Done()
 		defer s.closeStreamDone()
+		defer s.process.Stdout().Close()
 		interceptor := &canonicalLineInterceptor{onLine: func(line []byte) {
 			s.consumeCanonicalLine(line, s.processHook)
 		}}
