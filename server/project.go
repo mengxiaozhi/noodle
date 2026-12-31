@@ -79,16 +79,7 @@ func projectHandler(dir string, other http.Handler) http.Handler {
 	outer.Handle("/", other)
 	outer.HandleFunc("/api/project/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		addr, ok := r.Context().Value(http.LocalAddrContextKey).(*net.TCPAddr)
-		if !ok || !addr.IP.IsLoopback() || r.Header.Get("X-Noodle-Project") != "1" {
-			http.Error(w, "forbidden", http.StatusForbidden)
-			return
-		}
-		_, port, _ := net.SplitHostPort(addr.String())
-		origin := r.Header.Get("Origin")
-		if (r.Host != addr.String() && r.Host != "localhost:"+port) ||
-			((origin != "" || r.Method == http.MethodPost) && origin != "http://"+r.Host) ||
-			(r.Header.Get("Sec-Fetch-Site") != "" && r.Header.Get("Sec-Fetch-Site") != "same-origin") {
+		if !allowLocalProjectRequest(r) {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}
@@ -97,6 +88,21 @@ func projectHandler(dir string, other http.Handler) http.Handler {
 		api.ServeHTTP(w, r.WithContext(ctx))
 	})
 	return outer
+}
+
+func allowLocalProjectRequest(r *http.Request) bool {
+	addr, ok := r.Context().Value(http.LocalAddrContextKey).(*net.TCPAddr)
+	if !ok || !addr.IP.IsLoopback() || r.Header.Get("X-Noodle-Project") != "1" {
+		return false
+	}
+	_, port, _ := net.SplitHostPort(addr.String())
+	origin := r.Header.Get("Origin")
+	if (r.Host != addr.String() && r.Host != "localhost:"+port) ||
+		((origin != "" || r.Method != http.MethodGet) && origin != "http://"+r.Host) ||
+		(r.Header.Get("Sec-Fetch-Site") != "" && r.Header.Get("Sec-Fetch-Site") != "same-origin") {
+		return false
+	}
+	return true
 }
 
 func decodeProject(w http.ResponseWriter, r *http.Request, v any) bool {

@@ -26,7 +26,15 @@ var (
 )
 
 func TestMain(m *testing.M) {
+	catalog, err := os.MkdirTemp("", "noodle-e2e-projects-*")
+	if err != nil {
+		panic(err)
+	}
+	if err := os.Setenv("NOODLE_PROJECTS_DIR", catalog); err != nil {
+		panic(err)
+	}
 	code := m.Run()
+	os.RemoveAll(catalog)
 	if noodleBinaryPath != "" {
 		os.RemoveAll(filepath.Dir(noodleBinaryPath))
 	}

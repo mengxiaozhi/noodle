@@ -33,6 +33,7 @@
 - [[codebase/failed-target-auto-repair-for-requeued-orders]]
 - [[codebase/fixture-directories]]
 - [[codebase/loop-test-overlap-matrix]]
+- [[codebase/local-project-catalog]]
 - [[codebase/merge-recovery-synthetic-cooks-must-preserve-task-key]]
 - [[codebase/mxz-noodel-launcher]]
 - [[codebase/orders-lifecycle-defaults-on-promotion]]

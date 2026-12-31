@@ -17,6 +17,7 @@ import (
 // TestCLIIntegrationStartScaffolds builds the noodle binary and verifies
 // that `noodle start --once` in a fresh directory scaffolds the project structure.
 func TestCLIIntegrationStartScaffolds(t *testing.T) {
+	t.Setenv("NOODLE_PROJECTS_DIR", t.TempDir())
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
 	}

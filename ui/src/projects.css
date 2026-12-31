@@ -1,0 +1,209 @@
+.projects-page {
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--color-bg-feed);
+}
+.projects-content {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 56px);
+}
+.projects-intro {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: end;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding-bottom: 28px;
+}
+.projects-eyebrow {
+  font: 11px var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+}
+.projects-intro h1 {
+  font-size: clamp(27px, 3vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin: 10px 0 4px;
+}
+.projects-intro p,
+.project-hint {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.projects-intro > strong {
+  font: 38px var(--font-mono);
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+.projects-intro small {
+  display: block;
+  text-align: right;
+  color: var(--color-text-tertiary);
+  font: 11px var(--font-mono);
+  text-transform: uppercase;
+}
+.project-add {
+  margin: 28px 0;
+  padding: 20px;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+.project-add label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.project-add > div {
+  display: flex;
+  gap: 10px;
+}
+.project-add input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  color: var(--color-text-primary);
+  background: var(--color-bg-depth);
+  border: 1px solid var(--color-border-active);
+  font: 13px var(--font-mono);
+}
+.project-add button,
+.project-card-actions a,
+.project-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-active);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.project-add button {
+  background: var(--color-accent);
+  color: var(--color-bg-depth);
+  border-color: var(--color-accent);
+  font-weight: 700;
+}
+.project-add button:hover,
+.project-card-actions a:hover,
+.project-card-actions button:hover {
+  filter: brightness(1.12);
+}
+.project-add button:disabled,
+.project-card-actions button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.project-list {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+}
+.project-card {
+  padding: 20px;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+  min-width: 0;
+}
+.project-card-heading {
+  display: flex;
+  gap: 11px;
+  min-width: 0;
+  align-items: start;
+}
+.project-indicator {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  margin-top: 7px;
+  background: var(--color-text-tertiary);
+}
+.project-indicator.online {
+  background: var(--color-accent);
+  box-shadow: 0 0 12px var(--color-accent-dim);
+}
+.project-card-heading > div {
+  min-width: 0;
+  flex: 1;
+}
+.project-card h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+.project-card-heading p {
+  color: var(--color-text-tertiary);
+  font: 11px var(--font-mono);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.project-current {
+  flex: none;
+  color: var(--color-accent);
+  font: 11px var(--font-mono);
+}
+.project-card-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin: 20px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.project-card-metrics > span:first-child {
+  color: var(--color-accent);
+  min-width: 100%;
+}
+.project-card-metrics strong {
+  color: var(--color-text-primary);
+  font: 12px var(--font-mono);
+  padding-left: 3px;
+}
+.project-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.project-card-actions a,
+.project-card-actions button {
+  background: var(--color-bg-depth);
+}
+.project-hint {
+  margin: 12px 0 0;
+}
+.project-error {
+  color: var(--color-red);
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.projects-empty {
+  padding: 40px;
+  text-align: center;
+  border: 1px dashed var(--color-border-active);
+  color: var(--color-text-tertiary);
+}
+@media (max-width: 640px) {
+  .projects-content {
+    padding: 20px;
+  }
+  .project-add > div {
+    flex-direction: column;
+  }
+  .project-add button {
+    width: 100%;
+  }
+  .projects-intro > strong {
+    font-size: 29px;
+  }
+}

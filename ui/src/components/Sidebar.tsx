@@ -19,6 +19,7 @@ import {
   Square,
   ChevronRight,
   Settings2,
+  FolderKanban,
 } from "lucide-react";
 import { OverflowTooltip } from "./OverflowTooltip";
 
@@ -165,6 +166,12 @@ export function Sidebar() {
           label={t("Dashboard")}
           active={pathname === "/dashboard"}
           icon={<LayoutGrid className="nav-icon" size={16} strokeWidth={1.5} />}
+        />
+        <NavLink
+          to="/projects"
+          label={t("Projects")}
+          active={pathname === "/projects"}
+          icon={<FolderKanban className="nav-icon" size={16} strokeWidth={1.5} />}
         />
         <NavLink
           to="/"

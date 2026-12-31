@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TopologyRouteImport } from './routes/topology'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as IdeRouteImport } from './routes/ide'
 import { Route as GitRouteImport } from './routes/git'
@@ -33,6 +34,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/git': typeof GitRoute
   '/ide': typeof IdeRoute
   '/onboarding': typeof OnboardingRoute
+  '/projects': typeof ProjectsRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
   '/topology': typeof TopologyRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/git': typeof GitRoute
   '/ide': typeof IdeRoute
   '/onboarding': typeof OnboardingRoute
+  '/projects': typeof ProjectsRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
   '/topology': typeof TopologyRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/git': typeof GitRoute
   '/ide': typeof IdeRoute
   '/onboarding': typeof OnboardingRoute
+  '/projects': typeof ProjectsRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
   '/topology': typeof TopologyRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/git'
     | '/ide'
     | '/onboarding'
+    | '/projects'
     | '/reviews'
     | '/settings'
     | '/topology'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/git'
     | '/ide'
     | '/onboarding'
+    | '/projects'
     | '/reviews'
     | '/settings'
     | '/topology'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/git'
     | '/ide'
     | '/onboarding'
+    | '/projects'
     | '/reviews'
     | '/settings'
     | '/topology'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   GitRoute: typeof GitRoute
   IdeRoute: typeof IdeRoute
   OnboardingRoute: typeof OnboardingRoute
+  ProjectsRoute: typeof ProjectsRoute
   ReviewsRoute: typeof ReviewsRoute
   SettingsRoute: typeof SettingsRoute
   TopologyRoute: typeof TopologyRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/reviews'
       fullPath: '/reviews'
       preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   GitRoute: GitRoute,
   IdeRoute: IdeRoute,
   OnboardingRoute: OnboardingRoute,
+  ProjectsRoute: ProjectsRoute,
   ReviewsRoute: ReviewsRoute,
   SettingsRoute: SettingsRoute,
   TopologyRoute: TopologyRoute,

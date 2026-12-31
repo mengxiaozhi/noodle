@@ -20,6 +20,7 @@ import (
 	"github.com/poteto/noodle/cmdmeta"
 	"github.com/poteto/noodle/config"
 	"github.com/poteto/noodle/internal/lockfile"
+	"github.com/poteto/noodle/internal/projects"
 	"github.com/poteto/noodle/internal/statever"
 	"github.com/poteto/noodle/loop"
 	"github.com/poteto/noodle/server"
@@ -83,7 +84,6 @@ func runStart(ctx context.Context, app *App, opts startOptions) error {
 		return err
 	}
 	defer lock.Close()
-
 	stateMarkerPath := filepath.Join(runtimeDir, "state.json")
 	if err := statever.CheckCompatibility(stateMarkerPath); err != nil {
 		return fmt.Errorf("state compatibility check failed at %s: %w", stateMarkerPath, err)
@@ -98,6 +98,13 @@ func runStart(ctx context.Context, app *App, opts startOptions) error {
 		Logger:      slog.New(apiLogger),
 	})
 	startServer := shouldStartServer(app.Config.Server)
+	if opts.once || !startServer {
+		if registry, err := projects.Default(); err == nil {
+			if _, err := registry.Put(cwd, ""); err != nil {
+				apiLogger.Warn("project catalog unavailable", "error", err)
+			}
+		}
+	}
 
 	apiLogger.Info("start initialized",
 		"project", cwd,
@@ -176,8 +183,14 @@ func runWebServer(
 	srv.WaitReady()
 	displayAddr := normalizeLoopbackHost(srv.Addr())
 	logger.Info("listening", "addr", displayAddr)
+	localURL := "http://" + displayAddr
+	if registry, err := projects.Default(); err == nil {
+		if _, err := registry.Put(projectDir, localURL); err != nil {
+			logger.Warn("project catalog unavailable", "error", err)
+		}
+	}
 
-	url := "http://" + displayAddr
+	url := localURL
 	if devURL := os.Getenv("NOODLE_BROWSER_URL"); devURL != "" {
 		url = devURL
 	}

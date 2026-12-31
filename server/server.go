@@ -14,6 +14,7 @@ import (
 
 	"github.com/poteto/noodle/config"
 	"github.com/poteto/noodle/dispatcher"
+	"github.com/poteto/noodle/internal/projects"
 	"github.com/poteto/noodle/internal/snapshot"
 	"github.com/poteto/noodle/internal/stringx"
 	"github.com/poteto/noodle/loop"
@@ -27,6 +28,7 @@ var placeholderHTML []byte
 // Options configures the HTTP server.
 type Options struct {
 	ProjectDir        string
+	ProjectsDir       string // local catalog; empty uses the user config directory
 	RuntimeDir        string
 	Addr              string // host:port, defaults to "127.0.0.1:0"
 	Now               func() time.Time
@@ -43,6 +45,8 @@ type LoopStateProvider interface {
 
 // Server serves the web UI API.
 type Server struct {
+	projectDir string
+	projects   projects.Registry
 	runtimeDir string
 	now        func() time.Time
 	httpServer *http.Server
@@ -79,7 +83,13 @@ func New(opts Options) *Server {
 		broker = NewSessionEventBroker()
 	}
 
+	registry, _ := projects.Default()
+	if opts.ProjectsDir != "" {
+		registry.Dir = opts.ProjectsDir
+	}
 	s := &Server{
+		projectDir: opts.ProjectDir,
+		projects:   registry,
 		runtimeDir: runtimeDir,
 		now:        now,
 		ws:         newWSHub(broker),
@@ -98,9 +108,19 @@ func New(opts Options) *Server {
 	mux.HandleFunc("GET /api/reviews/{id}/diff", s.handleReviewDiff)
 	mux.Handle("GET /", uiOrPlaceholder(opts.UI))
 
+	// Local project routes must never inherit the dev-server CORS policy.
+	local := http.NewServeMux()
+	local.Handle("/", corsMiddleware(mux))
+	local.HandleFunc("GET /api/projects/self", s.handleProjectSelf)
+	local.HandleFunc("GET /api/projects", s.handleProjects)
+	local.HandleFunc("POST /api/projects", s.handleAddProject)
+	local.HandleFunc("DELETE /api/projects/{id}", s.handleRemoveProject)
+	local.HandleFunc("POST /api/projects/{id}/control", s.handleProjectControl)
+	local.HandleFunc("POST /api/projects/self/control", s.handleSelfControl)
+
 	s.httpServer = &http.Server{
 		Addr:    addr,
-		Handler: projectHandler(opts.ProjectDir, corsMiddleware(mux)),
+		Handler: projectHandler(opts.ProjectDir, local),
 	}
 	return s
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/poteto/noodle/config"
 	"github.com/poteto/noodle/internal/failure"
+	"github.com/poteto/noodle/internal/projects"
 	"github.com/poteto/noodle/internal/statever"
 	"github.com/poteto/noodle/loop"
 )
@@ -44,6 +45,7 @@ func (f *fakeStartLoop) State() loop.LoopState { return loop.LoopState{} }
 
 func TestRunStartOnceUsesLoopCycle(t *testing.T) {
 	projectDir := t.TempDir()
+	t.Setenv("NOODLE_PROJECTS_DIR", filepath.Join(t.TempDir(), "projects"))
 	if err := os.MkdirAll(filepath.Join(projectDir, ".noodle"), 0o755); err != nil {
 		t.Fatalf("mkdir .noodle: %v", err)
 	}
@@ -78,9 +80,19 @@ func TestRunStartOnceUsesLoopCycle(t *testing.T) {
 	if capturedDeps.Logger == nil {
 		t.Fatal("expected runStart to inject a logger dependency")
 	}
+	registry, err := projects.Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := registry.List()
+	identity, identityErr := projects.Identity(projectDir)
+	if err != nil || identityErr != nil || len(items) != 1 || items[0].ID != identity.ID {
+		t.Fatalf("project was not registered: %+v, %v", items, err)
+	}
 }
 
 func TestRunStartRefusesFutureStateVersion(t *testing.T) {
+	t.Setenv("NOODLE_PROJECTS_DIR", t.TempDir())
 	projectDir := t.TempDir()
 	runtimeDir := filepath.Join(projectDir, ".noodle")
 	if err := os.MkdirAll(runtimeDir, 0o755); err != nil {

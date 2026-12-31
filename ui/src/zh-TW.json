@@ -1,5 +1,19 @@
 {
   "Dashboard": "總覽",
+  "Projects": "專案",
+  "Project overview": "跨專案總覽",
+  "Monitor your local projects and open each workspace.": "查看本機各專案狀態，並開啟個別工作區。",
+  "Current project": "目前專案",
+  "Add project folder": "加入專案資料夾",
+  "Absolute folder path": "資料夾絕對路徑",
+  "Add project": "加入專案",
+  "Open workspace": "開啟工作區",
+  "Pause scheduling": "暫停排程",
+  "Resume scheduling": "恢復排程",
+  "Remove from list": "從清單移除",
+  "Loading projects…": "載入專案中…",
+  "Project catalog unavailable.": "無法讀取專案清單。",
+  "No projects yet.": "目前沒有專案。",
   "Live Feed": "即時動態",
   "Topology": "任務關係圖",
   "Reviews": "審核",
@@ -324,5 +338,12 @@
   "Correct these settings before saving.": "請修正下列設定後再儲存。",
   "Edit this inline table in the IDE.": "請在內建 IDE 編輯這個行內表格。",
   "Could not verify this setting. Edit the file in the IDE.": "無法確認這項變更，請在內建 IDE 編輯檔案。",
-  "invalid configuration: cannot parse .noodle.toml": "無法解析 .noodle.toml，請檢查檔案格式。"
+  "invalid configuration: cannot parse .noodle.toml": "無法解析 .noodle.toml，請檢查檔案格式。",
+  "Run mxz_noodel in this folder to open the workspace.": "在此資料夾執行 mxz_noodel 即可開啟工作區。",
+  "project control failed": "無法更新專案排程，請再試一次。",
+  "project is offline": "專案已離線，請重新啟動該專案。",
+  "project identity mismatch": "連線的專案已變更，請重新整理清單。",
+  "absolute folder path required": "請輸入資料夾的完整路徑。",
+  "project path unavailable": "找不到這個資料夾，請確認路徑。",
+  "project catalog unavailable": "無法讀取專案清單。"
 }
