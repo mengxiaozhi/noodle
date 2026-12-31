@@ -1,6 +1,7 @@
 package dispatcher
 
 import (
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -109,5 +110,34 @@ func TestWriteProcessMetadata(t *testing.T) {
 	want := `{"pid":12345,"session_id":"session-1","started_at":"2026-02-27T12:00:00Z"}`
 	if string(data) != want {
 		t.Fatalf("process.json =\n  %s\nwant\n  %s", data, want)
+	}
+}
+
+// A fast model CLI may finish before the dispatcher starts reading its pipes.
+func TestProcessOutputAfterExit(t *testing.T) {
+	if os.Getenv("NOODLE_TEST_FAST_CHILD") == "1" {
+		_, _ = os.Stdout.WriteString("final event\n")
+		_, _ = os.Stderr.WriteString("diagnostic\n")
+		os.Exit(0)
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=^TestProcessOutputAfterExit$")
+	cmd.Env = append(os.Environ(), "NOODLE_TEST_FAST_CHILD=1")
+	child, err := StartProcess(cmd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer child.Stdout().Close()
+	defer child.Stderr().Close()
+	select {
+	case <-child.Done():
+	case <-time.After(8 * time.Second):
+		_ = child.ForceKill()
+		t.Fatal("child did not exit")
+	}
+	for want, stream := range map[string]io.Reader{"final event\n": child.Stdout(), "diagnostic\n": child.Stderr()} {
+		got, err := io.ReadAll(stream)
+		if err != nil || string(got) != want {
+			t.Errorf("read after exit got %q, %v, want %q", got, err, want)
+		}
 	}
 }
