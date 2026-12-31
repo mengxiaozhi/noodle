@@ -85,10 +85,10 @@ it("keeps a draft tied to the original version when the query refreshes", async 
 });
 
 it("freezes inputs while saving and keeps reload available after conflicts", async () => {
-  let fail: (reason: Error) => void = () => {};
+  let fail!: (reason: Error) => void;
   project.mockImplementation((_: string, body?: object) =>
     body
-      ? new Promise((_, reject) => {
+      ? new Promise((_resolve, reject) => {
           fail = reject;
         })
       : Promise.resolve(original),

@@ -92,9 +92,10 @@ describe("settings round trips", () => {
   });
   it("supports dotted and quoted adapter assignments", () => {
     const src = '[adapters."my.repo"]\nscripts.sync = "old" # retain\n';
-    const f = adapterGroups({ Adapters: { "my.repo": { Scripts: { sync: "old" } } } })[0].fields[1];
+    const [, f] = adapterGroups({ Adapters: { "my.repo": { Scripts: { sync: "old" } } } })[0]
+      .fields;
     expect(updateConfigText(src, [{ field: f, value: "first\nsecond" }])).toBe(
-      src.replace("old", "first\\nsecond"),
+      src.replace("old", String.raw`first\nsecond`),
     );
   });
   it("maps API and URL abbreviations in the Go response", () => {

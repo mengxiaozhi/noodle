@@ -100,9 +100,13 @@ export function SettingsPage() {
   const busy = save.isPending || reloading;
   const stale = Boolean(draft && latest && draft.base.version !== latest.version);
   function confirmDiscard() {
-    if (!dirty) return Promise.resolve(true);
+    if (!dirty) {
+      return Promise.resolve(true);
+    }
     const element = dialog.current;
-    if (!element || element.open) return Promise.resolve(false);
+    if (!element || element.open) {
+      return Promise.resolve(false);
+    }
     element.returnValue = "";
     return new Promise<boolean>((resolve) => {
       element.addEventListener("close", () => resolve(element.returnValue === "discard"), {
@@ -116,7 +120,9 @@ export function SettingsPage() {
     enableBeforeUnload: dirty,
   });
   async function reload() {
-    if (busy || !(await confirmDiscard())) return;
+    if (busy || !(await confirmDiscard())) {
+      return;
+    }
     setReloading(true);
     try {
       const result = await refetch();
@@ -131,20 +137,30 @@ export function SettingsPage() {
     }
   }
   function change(field: ConfigField, value: string) {
-    if (!data || busy) return;
+    if (!data || busy) {
+      return;
+    }
     const id = fieldID(field);
     setSaved(false);
     setLocalError("");
     setDraft((previous) => {
       const base = previous?.base ?? data;
-      const next = { ...previous?.edits };
+      let next = { ...previous?.edits };
       if (value === savedField(base, field)) {
-        delete next[id];
+        next = Object.fromEntries(Object.entries(next).filter(([key]) => key !== id));
       } else {
         next[id] = value;
       }
-      return Object.keys(next).length ? { base, edits: next } : undefined;
+      return Object.keys(next).length > 0 ? { base, edits: next } : undefined;
     });
+  }
+  function saveMessage() {
+    const prefix = "invalid configuration: ";
+    const message = save.error?.message;
+    if (message?.startsWith(prefix)) {
+      return `${t("Correct these settings before saving.")} ${message.slice(prefix.length)}`;
+    }
+    return t(projectError(save.error));
   }
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -211,7 +227,7 @@ export function SettingsPage() {
         )}
         {data && (
           <form onSubmit={submit} id="project-settings">
-            {Boolean(data.problems?.length) && (
+            {(data.problems?.length ?? 0) > 0 && (
               <p role="alert">
                 {t("Correct these settings before saving.")} {data.problems?.join(", ")}
               </p>
@@ -255,16 +271,7 @@ export function SettingsPage() {
             <div className="settings-bar">
               {stale && <p role="alert">{t("Changed on disk. Reload before continuing.")}</p>}
               {!stale && (localError || save.error) && (
-                <p role="alert">
-                  {t(localError) ||
-                    (save.error?.message === "changed"
-                      ? t(projectError(save.error))
-                      : save.error?.message?.startsWith("invalid configuration: ")
-                        ? t("Correct these settings before saving.") +
-                          " " +
-                          save.error.message.slice("invalid configuration: ".length)
-                        : t(projectError(save.error)))}
-                </p>
+                <p role="alert">{t(localError) || saveMessage()}</p>
               )}
               {saved && !dirty && (
                 <p role="status">{t("Saved. Restart Noodle to apply changes.")}</p>

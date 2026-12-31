@@ -1,4 +1,5 @@
-import { getStaticTOMLValue, parseTOML, type AST } from "toml-eslint-parser";
+import { getStaticTOMLValue, parseTOML } from "toml-eslint-parser";
+import type { AST } from "toml-eslint-parser";
 
 export interface ConfigDocument {
   content: string;
@@ -150,7 +151,9 @@ export function adapterGroups(
 function parts(field: ConfigField): string[] {
   if (field.adapter !== undefined) {
     const path = ["adapters", field.adapter];
-    if (field.kind === "script") path.push("scripts");
+    if (field.kind === "script") {
+      path.push("scripts");
+    }
     return [...path, field.key];
   }
   return [...field.section.split(".").filter(Boolean), field.key];
@@ -164,7 +167,9 @@ export function fieldValue(settings: Record<string, unknown>, field: ConfigField
   let value: unknown = settings;
   const names: Record<string, string> = { base_url: "BaseURL", api_key_env: "APIKeyEnv" };
   for (const [index, part] of parts(field).entries()) {
-    if (!value || typeof value !== "object") return "";
+    if (!value || typeof value !== "object") {
+      return "";
+    }
     const mapKey = field.adapter !== undefined && (index === 1 || index === 3);
     const key = mapKey
       ? part
@@ -229,9 +234,13 @@ function assignment(content: string, path: string[]) {
   let insert = path.length === 1 ? content.length : undefined;
   function find(key: AST.TOMLKeyValue, prefix: (string | number)[]) {
     const name = [...prefix, ...getStaticTOMLValue(key.key)];
-    if (samePath(name, path)) match = key;
+    if (samePath(name, path)) {
+      match = key;
+    }
     if (key.value.type === "TOMLInlineTable") {
-      for (const child of key.value.body) find(child, name);
+      for (const child of key.value.body) {
+        find(child, name);
+      }
     }
   }
   for (const [i, node] of root.body.entries()) {
@@ -239,11 +248,15 @@ function assignment(content: string, path: string[]) {
       find(node, []);
       continue;
     }
-    if (path.length === 1 && insert === content.length) insert = node.range[0];
+    if (path.length === 1 && insert === content.length) {
+      [insert] = node.range;
+    }
     if (samePath(node.resolvedKey, path.slice(0, -1))) {
       insert = root.body[i + 1]?.range[0] ?? content.length;
     }
-    for (const child of node.body) find(child, node.resolvedKey);
+    for (const child of node.body) {
+      find(child, node.resolvedKey);
+    }
   }
   return { match, insert };
 }
@@ -253,9 +266,10 @@ function quoteKey(key: string) {
 }
 
 export function updateConfigText(
-  content: string,
+  source: string,
   changes: { field: ConfigField; value: string }[],
 ): string {
+  let content = source;
   const newline = content.includes("\r\n") ? "\r\n" : "\n";
   for (const { field, value } of changes) {
     const path = parts(field);
@@ -263,9 +277,12 @@ export function updateConfigText(
     const remove = field.section === "server" && field.key === "enabled" && value === "auto";
     const replacement = remove ? "" : literal(field, value);
     if (remove) {
-      if (!match) continue;
-      if (match.parent.type === "TOMLInlineTable")
+      if (!match) {
+        continue;
+      }
+      if (match.parent.type === "TOMLInlineTable") {
         throw new Error("Edit this inline table in the IDE.");
+      }
       const [start, end] = match.range;
       const tail = content.slice(end);
       content =
@@ -276,11 +293,16 @@ export function updateConfigText(
     } else {
       const offset = insert ?? content.length;
       let prefix = content.slice(0, offset);
-      if (prefix && !prefix.endsWith("\n")) prefix += newline;
-      if (insert === undefined)
-        prefix += `[${path.slice(0, -1).map(quoteKey).join(".")}]${newline}`;
-      content =
-        prefix + `${quoteKey(field.key)} = ${replacement}${newline}` + content.slice(offset);
+      if (prefix && !prefix.endsWith("\n")) {
+        prefix += newline;
+      }
+      if (insert === undefined) {
+        prefix += `[${path
+          .slice(0, -1)
+          .map((key) => quoteKey(key))
+          .join(".")}]${newline}`;
+      }
+      content = `${prefix}${quoteKey(field.key)} = ${replacement}${newline}${content.slice(offset)}`;
     }
     const saved = assignment(content, path).match;
     if (
