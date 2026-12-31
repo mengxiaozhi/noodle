@@ -1,3 +1,9 @@
+## mzx noodle 0.2.0 (2026-12-31)
+
+- Install `mxz_noodel` with `pnpm install:mxz`. Running it without arguments opens the workspace with scheduling paused.
+- Edit the project's routing, runtime, concurrency and adapter settings in the browser. The editor checks the file version and preserves unrelated TOML content.
+- Manage local projects from one workspace. Each running project verifies its identity before applying a remote pause or resume request.
+
 ## [0.1.5](https://github.com/poteto/noodle/compare/v0.1.4...v0.1.5) (2026-03-03)
 
 ### Bug Fixes
